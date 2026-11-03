@@ -1,0 +1,160 @@
+
+<div id="app">
+ <div class="stage" id="stage">
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="view" hidden></canvas>
+  <div id="satAttr" hidden>© swisstopo · SWISSIMAGE</div><div id="satMsg" hidden></div><div id="scaleBar" hidden><span></span><i></i></div>
+  <div id="zoomCtl" hidden><button type="button" id="zIn" aria-label="Ingrandisci">+</button><button type="button" id="zOut" aria-label="Allontana">−</button><button type="button" id="zReset" aria-label="Zoom iniziale" style="font-size:14px">1×</button></div>
+  <div class="top">
+    <div class="state" id="state"><i></i><span id="stateTx">Carico…</span></div><span id="sub"></span>
+    <div class="sp"></div>
+    <span class="tbadge" id="roleBadge" hidden>Docente</span>
+    <button class="fab" id="bRe" type="button" hidden>Riallinea</button>
+    <button class="fab" id="bMenu" type="button" aria-pressed="false">Menu</button>
+  </div>
+  <div class="hint" id="hint" hidden></div>
+  <div class="msg" id="msg"><b>Preparo il motore di riconoscimento</b><span id="msgTx">Scarico le librerie, ci vuole qualche secondo.</span><div class="prog"><i id="prog"></i></div></div>
+
+  <div class="start" id="start" hidden>
+    <h1>Swiss Arena</h1>
+    <div class="mapsel" id="mapSel" role="radiogroup" aria-label="Quale carta usi?"></div>
+    <p id="startTx">Appoggia il tablet sopra il tappeto e inquadra la carta: si aggancia da solo.</p>
+    <button class="big pri" id="bCam" type="button" disabled>Avvia la fotocamera</button>
+    <label class="big" for="file">Oppure scegli una foto</label>
+    <button class="big" id="bPm" type="button">Prima media (missioni)</button>
+  </div>
+
+  <button id="lhook" type="button" aria-label="Mostra o nascondi le finestre" hidden>›</button>
+  <div id="leftcol">
+      <div id="chipsWrap" hidden><div class="lvlh"><b>Livelli informativi</b><button class="fold" id="lvlTog" type="button" aria-label="Chiudi i livelli">▾</button></div>
+        <div class="chips" id="chips">
+          <button class="lg" type="button" data-g="c" aria-expanded="true"><span class="ar">▾</span> Confini <i class="cnt"></i></button>
+          <button class="chip g-c" type="button" data-l="naz" aria-pressed="false">Nazioni</button>
+          <button class="chip g-c" type="button" data-l="cant" aria-pressed="true">Cantoni</button>
+          <button class="chip g-c" type="button" data-l="dist" aria-pressed="false">Distretti</button>
+          <button class="chip g-c" type="button" data-l="com" aria-pressed="false">Comuni</button>
+          <button class="chip g-c" type="button" data-l="reg" aria-pressed="false">Regioni</button>
+          <button class="lg" type="button" data-g="e" aria-expanded="true"><span class="ar">▾</span> Elementi <i class="cnt"></i></button>
+          <button class="chip g-e" type="button" data-l="fiumi" aria-pressed="false">Fiumi</button>
+          <button class="chip g-e" type="button" data-l="laghi" aria-pressed="false">Laghi</button>
+          <button class="chip g-e" type="button" data-l="strade" aria-pressed="false">Autostrade</button>
+          <button class="chip g-e" type="button" data-l="cime" aria-pressed="false">Cime</button>
+          <button class="chip g-e" type="button" data-l="passi" aria-pressed="false">Passi</button>
+          <button class="chip g-e" type="button" data-l="citta" aria-pressed="false">Città</button>
+          <button class="chip g-e" type="button" data-l="pop" aria-pressed="false">Popolazione</button>
+          <button class="lg" type="button" data-g="n" aria-expanded="true"><span class="ar">▾</span> Nomi <i class="cnt"></i></button>
+          <button class="chip g-n" type="button" data-l="ncant" aria-pressed="false">Nomi cantoni</button>
+          <button class="chip g-n" type="button" data-l="nomi" aria-pressed="false">Nomi comuni</button>
+          <button class="chip g-n" type="button" data-l="ncity" aria-pressed="false">Nomi città</button>
+          <button class="chip g-n" type="button" data-l="nfiumi" aria-pressed="false">Nomi fiumi</button>
+          <button class="chip g-n" type="button" data-l="nlaghi" aria-pressed="false">Nomi laghi</button>
+        </div></div>
+
+  <div class="panel" id="panel" hidden>
+<div class="toast" id="qToast" role="status" hidden><span id="qToastTx"></span><button id="qToastNext" type="button">Avanti</button></div>
+   <div class="card" id="card">
+    <div class="cardtop"><b id="cardTitle">Esplora</b><button class="fold" id="bAct" type="button" hidden style="width:auto;padding:0 10px;margin-left:auto;margin-right:6px">☰ Attività</button><button class="fold" id="bFold" type="button" aria-label="Riduci il pannello">▾</button></div>
+    <div class="cardbody">
+      <div id="info" hidden><h2 id="iName"></h2><div class="sub" id="iSub"></div><div class="entries"><div class="entry"><span>Cantone</span><b id="iK"></b></div><div class="entry"><span>Abitanti</span><b id="iD"></b></div><div class="entry"><span>Superficie</span><b id="iN"></b></div></div><div class="note" id="iC"></div></div>
+      <div class="setup" id="setup" hidden>
+        <div id="catWrap" hidden><div class="lbl">Cosa</div><div class="chips" id="catChips"></div></div>
+        <div class="lbl">Scegli un'attività</div><div class="tiles" id="modeChips"></div>
+      </div>
+      <div class="learn" id="comp" hidden><div class="lbl" id="cLbl">Processi di apprendimento</div><div class="tiles" id="cProcs"></div><div id="cLayers" hidden><button class="btn" id="cBack" type="button">Tutti i processi</button><h2 id="cPName" style="margin-top:8px"></h2><div class="note" id="cPQ"></div><div class="tiles" id="cLList" style="margin-top:8px"></div></div><div class="qbox" id="cGuide" hidden></div></div>
+      <div class="learn" id="learn" hidden><h2 id="lName"></h2><div class="sub" id="lSub"></div><div class="note" id="lNote"></div><div id="lLegend"></div><button class="btn" id="lBack" type="button" hidden>Altre attività</button><div id="rankBox" hidden><div class="chips" id="rkLv"></div><div class="chips" id="rkOrd" style="margin-top:6px"></div><div class="rklist" id="rkList" style="margin-top:8px"></div></div></div>
+      <div class="quiz" id="quiz" hidden>
+        <div class="qhead"><span id="qProg"></span><span id="qScore"></span></div>
+        <div class="q" id="qText"></div>
+        <div class="note" id="qNote" hidden style="color:var(--red);font-weight:600"></div>
+        <div class="opts" id="qOpts"></div>
+        <div class="ans" id="qAns" hidden><input id="qIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi la risposta"><button class="btn pri" id="qCheck" type="button" style="flex:none;width:110px">Controlla</button></div>
+        <div class="fb" id="qFb" hidden></div>
+        <div class="row"><button class="btn pri" id="qNext" type="button" hidden>Avanti</button><button class="btn" id="qEnd" type="button">Esci</button></div>
+      </div>
+    </div>
+   </div>
+  </div>
+  </div><!-- /leftcol -->
+
+  <div class="dock" id="dock"><nav class="tabs" id="mods"><button type="button" data-m="esplora" aria-pressed="true">Esplora</button><button type="button" data-m="cantoni" aria-pressed="false">Cantoni</button><button type="button" data-m="luoghi" aria-pressed="false">Luoghi</button><button type="button" data-m="popolazione" aria-pressed="false"><span class="lf">Popolazione</span><span class="ls">Popol.</span></button><button type="button" data-m="competenze" aria-pressed="false"><span class="lf">Sfide</span><span class="ls">Sfide</span></button><button type="button" data-m="regioni" aria-pressed="false">Regioni</button><button type="button" data-m="fiumi" aria-pressed="false">Fiumi</button></nav><button id="barTog" type="button" aria-label="Nascondi la barra dei moduli">▾</button></div>
+  <div id="skTools" hidden><span id="skLbl" style="align-self:center;font-weight:700">Schizzo</span><span id="skCols"></span><button class="btn" id="skW" type="button" style="flex:none;min-height:36px;width:90px">Spesso</button><button class="btn" id="skUndo" type="button" style="flex:none;min-height:36px;width:80px">Annulla</button><button class="btn" id="skClear" type="button" style="flex:none;min-height:36px;width:80px">Cancella</button><button class="btn" id="skSave" type="button" style="flex:none;min-height:36px;width:90px">Salva PNG</button><button class="btn pri" id="skEnd" type="button" style="flex:none;min-height:36px;width:80px">Fine</button></div>
+
+  <div id="pm" hidden>
+   <div class="pmw">
+    <div id="pmHome">
+      <h1>Prima media</h1>
+      <p class="pmsub">Leggi la missione, poi vai sulla grande carta.</p>
+      <div class="pmsheet" id="pmCards"></div>
+      <button class="pmlink" id="pmExit" type="button" hidden>Esci da Prima media</button>
+    </div>
+    <div id="pmMis" hidden>
+      <div class="pmhead"><span id="pmIc" aria-hidden="true"></span><h2 id="pmTitle"></h2></div>
+      <p id="pmText"></p>
+      <p id="pmMat"></p>
+      <div class="pmmeta" id="pmMeta" hidden></div>
+      <div id="pmOk" hidden></div>
+      <div class="pmbtns">
+        <button class="pmb pri" id="pmDone" type="button">Fatto</button>
+        <button class="pmb" id="pmShow" type="button" hidden>Mostra soluzione</button>
+        <button class="pmb ink" id="pmNext" type="button" hidden>Nuova missione</button>
+      </div>
+      <div id="pmSol" hidden>
+        <canvas id="pmMini" width="1000" height="700" role="img" aria-label="Mini-carta della soluzione"></canvas>
+        <p id="pmSolText"></p>
+        <button class="pmb" id="pmAR" type="button">Vedi sulla carta</button>
+      </div>
+      <button class="pmlink" id="pmHome2" type="button">Cambia attività</button>
+    </div>
+   </div>
+  </div>
+  <button id="pmBack" type="button" hidden>Torna alla missione</button>
+
+  <div class="menu" id="menu" hidden>
+    <div id="devSect"><h3>Dispositivo</h3><select id="devSel" class="sel" aria-label="Dispositivo in uso"></select></div>
+    <div id="mapSect"><h3>Carta</h3><select id="mapSel2" class="sel" aria-label="Carta in uso"></select></div>
+    <div><h3>Fotocamera</h3></div>
+    <div class="row"><button class="btn" id="bFz" type="button" hidden>Blocca</button><button class="btn" id="bSw" type="button" hidden>Prossima camera</button><button class="btn" id="bRot" type="button" hidden>Ruota ↻</button></div>
+    <div class="lbl">Orientamento immagine</div><select class="sel" id="rotSel" aria-label="Orientamento immagine"><option value="auto">Automatico</option><option value="0">0° (normale)</option><option value="90">Ruotata di 90° in senso orario</option><option value="180">Ruotata di 180°</option><option value="270">Ruotata di 90° in senso antiorario</option></select>
+    <select id="camSel" class="sel" hidden aria-label="Scegli telecamera"></select>
+    <button class="btn pri" id="mPm" type="button" style="margin-bottom:8px">Prima media (missioni)</button>
+    <div class="row"><button class="btn" id="mCam" type="button">Avvia la fotocamera</button><label class="btn" for="file">Scegli foto</label></div>
+    <button class="btn" id="bGo" type="button" hidden>Chiudi la foto</button>
+    <div id="quizSet" hidden><h3>Quiz</h3></div>
+    <div class="lbl" id="nLbl" hidden>Quante domande</div>
+    <select class="sel" id="nSel" hidden><option value="5">5</option><option value="10" selected>10</option><option value="0">Tutte</option></select>
+    <div class="lbl" id="ansLbl" hidden>Come rispondere (Nomina e Capoluogo)</div>
+    <div class="chips" id="ansChips" hidden></div>
+    <div id="tSect"><h3>Docente</h3>
+      <button class="btn" id="tOpen" type="button" style="margin-top:8px">Modalità docente</button>
+      <div id="tPin" hidden style="margin-top:8px"><div class="lbl" id="tPinLbl"></div><div class="ans"><input id="tPinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN"><button class="btn pri" id="tPinOk" type="button" style="flex:none;width:90px">OK</button></div><div class="note" id="tPinMsg"></div></div>
+      <div id="tPanel" hidden style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        <div class="lbl">Moduli visibili agli allievi</div><div class="tgrp" id="tMods"></div>
+        <div class="lbl">Attività</div><div class="tgrp" id="tActs"></div>
+        <div class="lbl">Domanda guida (visibile in Sfide)</div><textarea id="tQ" maxlength="140" placeholder="Es.: Perché in Ticino i comuni sono così piccoli?"></textarea>
+        <div class="lbl">Luoghi: cosa includere</div><div class="tgrp" id="tCats"></div>
+        <div class="lbl">Esplora: livelli ammessi</div><div class="tgrp" id="tLay"></div>
+        <div class="lbl">Prima media: missioni</div>
+        <div class="note">Filtri (valgono per gli allievi in Prima media)</div>
+        <select class="sel" id="pmFMod" aria-label="Modalità"></select>
+        <select class="sel" id="pmFProc" aria-label="Processo"></select>
+        <select class="sel" id="pmFTema" aria-label="Tema"></select>
+        <select class="sel" id="pmFDif" aria-label="Difficoltà"></select>
+        <select class="sel" id="pmFId" aria-label="Missione specifica"></select>
+        <label class="chk"><input type="checkbox" id="pmOn">Il link degli allievi si apre direttamente su Prima media</label>
+        <button class="btn" id="pmGo" type="button">Avvia sequenza casuale (Prima media)</button>
+        <button class="btn pri" id="tCopy" type="button">Crea link per gli allievi</button>
+        <input id="tLink" type="text" readonly hidden aria-label="Link per gli allievi">
+        <div class="note" id="tCopyMsg"></div>
+        <button class="btn" id="tExit" type="button">Esci dalla modalità docente</button>
+        <div class="note">Le scelte valgono su questo tablet. Il link porta le stesse scelte sui tablet degli allievi. Se dimentichi il PIN, cancella i dati del sito dal browser.</div>
+      </div>
+    </div>
+    <input id="file" type="file" accept="image/*" hidden>
+  </div>
+ </div>
+</div>
+
+
+
+
+

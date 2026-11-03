@@ -1,0 +1,456 @@
+{
+  "communities": {
+    "0": [
+      "app",
+      "app_act_list",
+      "app_br",
+      "app_cant_al",
+      "app_cat_names",
+      "app_cats",
+      "app_cfg",
+      "app_comp",
+      "app_db",
+      "app_devn",
+      "app_enccfg",
+      "app_fi_allval",
+      "app_fi_art",
+      "app_fi_bas",
+      "app_fi_bcol",
+      "app_fi_info",
+      "app_fi_lake",
+      "app_fi_mari",
+      "app_fi_q",
+      "app_fi_qch",
+      "app_fi_val",
+      "app_geo",
+      "app_gr",
+      "app_grab",
+      "app_kn",
+      "app_lay0",
+      "app_lay_names",
+      "app_laypre",
+      "app_maps",
+      "app_mod_hide",
+      "app_mod_names",
+      "app_modes",
+      "app_pcol",
+      "app_pm_ic",
+      "app_pm_modes",
+      "app_pmoptions",
+      "app_poi_al",
+      "app_ptr",
+      "app_ptrend",
+      "app_qtarget",
+      "app_qzoff",
+      "app_refreshui",
+      "app_regart",
+      "app_regcol",
+      "app_reginfo",
+      "app_s",
+      "app_sat",
+      "app_set",
+      "app_skcol",
+      "app_sopra",
+      "app_sotto",
+      "app_stop",
+      "app_sv",
+      "app_synctoast",
+      "app_t",
+      "app_tiles",
+      "app_totpop",
+      "app_uniq"
+    ],
+    "1": [
+      "app_bandlabel",
+      "app_cantkm2",
+      "app_cantname",
+      "app_citylist",
+      "app_comptap",
+      "app_fidist",
+      "app_fiintro",
+      "app_filegend",
+      "app_findcant",
+      "app_findcom",
+      "app_finddist",
+      "app_findlake",
+      "app_findreg",
+      "app_finearest",
+      "app_finishq",
+      "app_fitap",
+      "app_fitapq",
+      "app_fitol",
+      "app_fmtk",
+      "app_fmtn",
+      "app_grof",
+      "app_inring",
+      "app_klass",
+      "app_lakehit",
+      "app_legendhtml",
+      "app_modtap",
+      "app_nearestpoi",
+      "app_popanswer",
+      "app_popinfo",
+      "app_quiztap",
+      "app_rankitems",
+      "app_rankof",
+      "app_regtap",
+      "app_ridist",
+      "app_ringkm2",
+      "app_segdist",
+      "app_showinfo",
+      "app_showpopq"
+    ],
+    "2": [
+      "app_analyze",
+      "app_applyh",
+      "app_applyrec",
+      "app_buildlsh",
+      "app_consistent",
+      "app_easeh",
+      "app_enterlocked",
+      "app_entersat",
+      "app_evmap",
+      "app_exitsat",
+      "app_grayof",
+      "app_inbox",
+      "app_inv3",
+      "app_keyof",
+      "app_listcams",
+      "app_livetick",
+      "app_loadmap",
+      "app_matchlsh",
+      "app_msg",
+      "app_mul3",
+      "app_pauselive",
+      "app_pop32",
+      "app_recognize",
+      "app_seedpoints",
+      "app_seth",
+      "app_setmap",
+      "app_setstate",
+      "app_startlive",
+      "app_stopstream",
+      "app_trackstep"
+    ],
+    "3": [
+      "app_applycfg",
+      "app_applylayers",
+      "app_chipcounts",
+      "app_compallowed",
+      "app_comphome",
+      "app_compinfo",
+      "app_complaunch",
+      "app_complegend",
+      "app_comprender",
+      "app_comptabto",
+      "app_enabledmods",
+      "app_endsketch",
+      "app_luglayers",
+      "app_mapallows",
+      "app_modlayers",
+      "app_pmclose",
+      "app_pmfilter",
+      "app_pmhome",
+      "app_pmnext",
+      "app_pmopen",
+      "app_pmsetvis",
+      "app_pmshow",
+      "app_popstart",
+      "app_rendersetup",
+      "app_resetmodstate",
+      "app_showresult",
+      "app_startquiz",
+      "app_startsketch",
+      "app_syncchips"
+    ],
+    "4": [
+      "app_clipseg",
+      "app_compact",
+      "app_compfill",
+      "app_draw",
+      "app_drawlakes",
+      "app_drawmodule",
+      "app_drawpois",
+      "app_drawroads",
+      "app_drawsketch",
+      "app_drawtag",
+      "app_eff",
+      "app_fidraw",
+      "app_fillrings",
+      "app_lakelabelpos",
+      "app_layoutview",
+      "app_pmdrawar",
+      "app_polypath",
+      "app_popfill",
+      "app_poplabels",
+      "app_proj",
+      "app_regfill",
+      "app_seteps",
+      "app_skup",
+      "app_updscale",
+      "app_visible",
+      "app_wof",
+      "app_zoomat"
+    ],
+    "5": [
+      "app_aliasesof",
+      "app_answerui",
+      "app_capof",
+      "app_checktext",
+      "app_core",
+      "app_fiact",
+      "app_fiex",
+      "app_filakesch",
+      "app_fiopts",
+      "app_fiquestions",
+      "app_fishowq",
+      "app_fiwaterlist",
+      "app_itemsfor",
+      "app_makequestions",
+      "app_norm",
+      "app_opts4",
+      "app_popquestions",
+      "app_regalias",
+      "app_regquestions",
+      "app_regshowq",
+      "app_showq",
+      "app_shuffle",
+      "app_typeword"
+    ],
+    "6": [
+      "app_bootcv",
+      "app_camrot",
+      "app_capture",
+      "app_chiphtml",
+      "app_defcfg",
+      "app_initialmapid",
+      "app_loadcfg",
+      "app_loadscript",
+      "app_lsget",
+      "app_lsset",
+      "app_mapok",
+      "app_mapui",
+      "app_mergecfg",
+      "app_openteacher",
+      "app_pinhash",
+      "app_pmreadteacher",
+      "app_pmsyncteacher",
+      "app_renderrank",
+      "app_renderteacherpanel",
+      "app_savecfg",
+      "app_setbar",
+      "app_setprog",
+      "app_trypin"
+    ],
+    "7": [
+      "app_satbox",
+      "app_satclamp",
+      "app_satfit",
+      "app_satframe",
+      "app_satnote",
+      "app_satpan",
+      "app_satpatch",
+      "app_satrender",
+      "app_satschedule",
+      "app_sattile",
+      "app_satzoomabs",
+      "app_zoomcenter"
+    ],
+    "8": [
+      "app_bboxof",
+      "app_lkinit",
+      "app_parsepath",
+      "app_roadinit"
+    ],
+    "9": [
+      "app_datatotile",
+      "app_lv95towgs",
+      "app_tolv95"
+    ],
+    "10": [
+      "app_lv95todata",
+      "app_tiletodata",
+      "app_wgstolv95"
+    ],
+    "11": [
+      "app_pmdens",
+      "app_pmfeat",
+      "app_polyarea"
+    ],
+    "12": [
+      "app_applydev",
+      "app_detectdev"
+    ],
+    "13": [
+      "app_pmmini",
+      "app_pmreveal"
+    ],
+    "14": [
+      "app_regintro",
+      "app_reglegend"
+    ]
+  },
+  "cohesion": {
+    "0": 0.034482758620689655,
+    "1": 0.08961593172119488,
+    "2": 0.1103448275862069,
+    "3": 0.11576354679802955,
+    "4": 0.17094017094017094,
+    "5": 0.15019762845849802,
+    "6": 0.09486166007905138,
+    "7": 0.19696969696969696,
+    "8": 0.6666666666666666,
+    "9": 0.6666666666666666,
+    "10": 0.6666666666666666,
+    "11": 0.6666666666666666,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0
+  },
+  "gods": [
+    {
+      "id": "app_draw",
+      "label": "draw()",
+      "degree": 43
+    },
+    {
+      "id": "app_setmap",
+      "label": "setMap()",
+      "degree": 15
+    },
+    {
+      "id": "app_modtap",
+      "label": "modTap()",
+      "degree": 14
+    },
+    {
+      "id": "app_applyh",
+      "label": "applyH()",
+      "degree": 13
+    },
+    {
+      "id": "app_complaunch",
+      "label": "compLaunch()",
+      "degree": 12
+    },
+    {
+      "id": "app_polypath",
+      "label": "polyPath()",
+      "degree": 12
+    },
+    {
+      "id": "app_visible",
+      "label": "visible()",
+      "degree": 12
+    },
+    {
+      "id": "app_cantname",
+      "label": "cantName()",
+      "degree": 11
+    },
+    {
+      "id": "app_livetick",
+      "label": "liveTick()",
+      "degree": 11
+    },
+    {
+      "id": "app_satrender",
+      "label": "satRender()",
+      "degree": 11
+    }
+  ],
+  "surprises": [
+    {
+      "source": "draw()",
+      "target": "cantName()",
+      "source_files": [
+        "app.js",
+        "app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 → community 4"
+    },
+    {
+      "source": "itemsFor()",
+      "target": "cantName()",
+      "source_files": [
+        "app.js",
+        "app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 → community 5"
+    },
+    {
+      "source": "compTap()",
+      "target": "compInfo()",
+      "source_files": [
+        "app.js",
+        "app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 → community 3"
+    },
+    {
+      "source": "renderRank()",
+      "target": "fmtN()",
+      "source_files": [
+        "app.js",
+        "app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 → community 6"
+    },
+    {
+      "source": "regTap()",
+      "target": "regLegend()",
+      "source_files": [
+        "app.js",
+        "app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 → community 14"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `draw()` connect `Community 4` to `Community 0`, `Community 1`, `Community 2`, `Community 3`, `Community 5`, `Community 7`?",
+      "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 0` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.034482758620689655 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `setMap()` connect `Community 2` to `Community 0`, `Community 3`, `Community 4`, `Community 6`?",
+      "why": "High betweenness centrality (0.001) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.08961593172119488 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `modTap()` connect `Community 1` to `Community 0`, `Community 4`, `Community 5`?",
+      "why": "High betweenness centrality (0.001) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 2` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.1103448275862069 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 3` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected."
+    }
+  ]
+}
