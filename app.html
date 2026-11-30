@@ -2090,6 +2090,7 @@ function drawPois(ctx,H,W,Hh,k,L){
 }
 function fillRings(ctx,rs,H,col,line){ctx.beginPath();polyPath(ctx,rs,H);ctx.fillStyle=col;ctx.fill('evenodd');if(line){ctx.strokeStyle=line.c;ctx.lineWidth=line.w;ctx.stroke()}}
 function drawModule(ctx,H,W,Hh,k){
+  if(S.qz&&S.qz.game)for(const g of S.qz.green)fillRings(ctx,DB.cant[g.k-1].r,H,g.col,{c:'#2F7D32',w:2.4*k});
   if(S.hl2&&S.hl2.k)fillRings(ctx,DB.cant[S.hl2.k-1].r,H,S.hl2.col,{c:S.hl2.line||S.hl2.col,w:3.6*k});
   const hl=S.hl;
   if(hl){
@@ -2119,7 +2120,7 @@ const MODES={cantoni:[['impara','Impara'],['localizza','Localizza'],['nomina','N
 const CATS=[['c','Città'],['v','Cime'],['p','Passi'],['l','Laghi']];
 function chipHTML(list,sel,attr){return list.map(([v,t])=>`<button class="chip" type="button" data-${attr}="${v}" aria-pressed="${sel(v)}">${t}</button>`).join('')}
 function resetModState(){S.actOpen=true;S.cmpFill=null;S.cmpL=null;$('lBack').hidden=true;S.hl2=null;S.popMap=null;S.hl=null;S.marks=[];S.pinM=null;S.sel=null;S.learnPois=null;S.qz=null;$('quiz').hidden=true;$('learn').hidden=true;$('info').hidden=true}
-const TILES={popolazione:[['mappa_c','Mappa dei cantoni','Colori in base agli abitanti'],['mappa_d','Mappa dei distretti','Colori in base agli abitanti'],['classifica','Classifica','I più e i meno popolati'],['piu','Chi ha più abitanti?','Confronta due cantoni'],['stima','Quanti abitanti?','Indovina la fascia di un cantone']],cantoni:[['impara','Impara','Tocca un cantone: vedi nome e capoluogo'],['localizza','Dove si trova?','Trova il cantone sulla carta'],['nomina','Come si chiama?','Leggi il nome del cantone evidenziato'],['capoluogo','Capoluogo','Qual è il capoluogo di questo cantone?']],regioni:[['impara','Impara','Tocca una regione: vedi nome e caratteristiche'],['localizza','Dove si trova?','Trova la regione sulla carta'],['nomina','Come si chiama?','Leggi il nome della regione evidenziata'],['foto','Dalla foto alla regione','Da quale regione viene questa foto?']],fiumi:[['impara','Impara','Tocca un fiume o un lago: vedi nome e valli'],['localizza','Dove si trova?','Trova il fiume sulla carta'],['nomina','Come si chiama?','Leggi il nome del fiume evidenziato'],['valli','Valli attraversate','In quale valle scorre questo fiume?'],['bacini','Bacini e mari','A quale bacino appartiene? In quale mare finisce?'],['laghi','I laghi','Riconosci e trova i laghi'],['perche','Perché?','Domande per capire i fiumi del Ticino']],luoghi:[['impara','Impara','Tocca un punto e leggi le informazioni'],['localizza','Dove si trova?','Tocca il luogo sulla carta'],['nomina','Come si chiama?','Riconosci il luogo evidenziato']]};
+const TILES={popolazione:[['mappa_c','Mappa dei cantoni','Colori in base agli abitanti'],['mappa_d','Mappa dei distretti','Colori in base agli abitanti'],['classifica','Classifica','I più e i meno popolati'],['piu','Chi ha più abitanti?','Confronta due cantoni'],['stima','Quanti abitanti?','Indovina la fascia di un cantone']],cantoni:[['impara','Impara','Tocca un cantone: vedi nome e capoluogo'],['localizza','Dove si trova?','Trova il cantone sulla carta'],['nomina','Come si chiama?','Leggi il nome del cantone evidenziato'],['capoluogo','Capoluogo','Qual è il capoluogo di questo cantone?'],['gioco','Sfida: tutti i cantoni','26 cantoni, 3 tentativi ciascuno, punti e tempo']],regioni:[['impara','Impara','Tocca una regione: vedi nome e caratteristiche'],['localizza','Dove si trova?','Trova la regione sulla carta'],['nomina','Come si chiama?','Leggi il nome della regione evidenziata'],['foto','Dalla foto alla regione','Da quale regione viene questa foto?']],fiumi:[['impara','Impara','Tocca un fiume o un lago: vedi nome e valli'],['localizza','Dove si trova?','Trova il fiume sulla carta'],['nomina','Come si chiama?','Leggi il nome del fiume evidenziato'],['valli','Valli attraversate','In quale valle scorre questo fiume?'],['bacini','Bacini e mari','A quale bacino appartiene? In quale mare finisce?'],['laghi','I laghi','Riconosci e trova i laghi'],['perche','Perché?','Domande per capire i fiumi del Ticino']],luoghi:[['impara','Impara','Tocca un punto e leggi le informazioni'],['localizza','Dove si trova?','Tocca il luogo sulla carta'],['nomina','Come si chiama?','Riconosci il luogo evidenziato']]};
 function renderSetup(){
   const m=S.mod;if(m==='pm'){$('comp').hidden=true;$('setup').hidden=true;$('chipsWrap').hidden=true;return}
   $('comp').hidden=m!=='competenze'||!!S.qz||!!S.sketch;
@@ -2187,16 +2188,38 @@ function makeQuestions(){
   if(S.mod==='fiumi')return fiQuestions();
   if(S.mod==='popolazione')return popQuestions();
   const mode=S.mode,all=itemsFor();let n=+$('nSel').value;
-  let pool=shuffle(all);if(n&&n<pool.length)pool=pool.slice(0,n);
+  let pool=shuffle(all);if(mode==='gioco')return pool.map(it=>({it,mode,done:false}));if(n&&n<pool.length)pool=pool.slice(0,n);
   return pool.map(it=>({it,mode,done:false}));
 }
 function startQuiz(retry){
   if(!S.H&&S.live===false&&!S.frame){}
   const qs=retry||makeQuestions();if(!qs.length)return;
   resetModState();S.learnPois=null;
-  S.qz={qs,i:0,score:0,wrong:[],over:false,answered:false};
+  S.qz={qs,i:0,score:0,wrong:[],over:false,answered:false,tries:0,pts:0,green:[],t0:Date.now(),game:qs[0].mode==='gioco'};
+  if(S.qz.game)gameTimer();
   syncChips();$('card').classList.remove('folded');$('bFold').textContent='▾';$('setup').hidden=true;$('bAct').hidden=true;$('quiz').hidden=false;$('hint').hidden=true;$('qEnd').hidden=false;$('qEnd').textContent='Esci';$('qNext').onclick=null;
   showQ();
+}
+function fmtT(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+let _gT=null;
+function gameTimer(){clearInterval(_gT);const z=S.qz;const tick=()=>{if(!S.qz||S.qz!==z||z.over){clearInterval(_gT);return}$('qScore').textContent='Punti: '+z.pts+' · '+fmtT(Date.now()-z.t0)};tick();_gT=setInterval(tick,500)}
+function gameTap(m,z,q){
+  const it=q.it,c=findCant(m[0],m[1]),kk=c?DB.cant.indexOf(c)+1:0;
+  const fb=$('qFb');fb.hidden=false;
+  if(kk===it.k){
+    const pt=Math.max(1,3-z.tries);z.pts+=pt;z.score++;z.green.push({k:it.k,col:pt===3?'rgba(47,125,50,.5)':pt===2?'rgba(140,170,40,.5)':'rgba(224,162,27,.5)'});
+    z.answered=true;fb.className='fb ok';fb.textContent='Giusto! +'+pt+(pt===1?' punto':' punti');S.marks=[];S.hl=null;
+    $('qNext').hidden=true;draw();
+    setTimeout(()=>{if(S.qz!==z||z.over)return;z.i++;if(z.i>=z.qs.length)showResult();else showQ()},900);return;
+  }
+  z.tries++;
+  if(z.tries>=3){
+    z.answered=true;z.wrong.push(q);fb.className='fb no';fb.textContent='Tentativi finiti. Il cantone '+it.name+' è in verde.';
+    S.hl={k:it.k,col:'rgba(47,125,50,.45)',line:'#2F7D32'};S.marks=[];
+    $('qNext').hidden=false;$('qNext').textContent=z.i+1>=z.qs.length?'Vedi il risultato':'Avanti';draw();return;
+  }
+  fb.className='fb no';fb.textContent=(kk?'No: quello è il cantone '+cantName(kk)+'.':'No: hai toccato fuori dai cantoni.')+' Riprova ('+(3-z.tries)+(3-z.tries===1?' tentativo rimasto':' tentativi rimasti')+').';
+  S.hl=kk?{k:kk,col:'rgba(213,43,30,.3)',line:'#D52B1E'}:null;S.marks=[];draw();
 }
 function opts4(q){
   const it=q.it;let pool;
@@ -2218,6 +2241,7 @@ function showQ(){
   if(it.t==='r'){regShowQ(q);draw();return}
   if(S.mod==='fiumi'){fiShowQ(q);if(S.ans==='scrivi'&&q.mode==='nomina'){$('qOpts').innerHTML='';answerUI(q)}draw();return}
   if(q.mode==='piu'||q.mode==='stima'){showPopQ(q);draw();return}
+  if(q.mode==='gioco'){z.tries=0;$('qText').textContent='Tocca sulla carta: dov\'è il cantone '+it.name+'?';$('qProg').textContent='Cantone '+(z.i+1)+' di '+z.qs.length;$('qScore').textContent='Punti: '+z.pts+' · '+fmtT(Date.now()-z.t0);draw();return}
   if(q.mode==='localizza'){
     const art=it.t==='k'?'il canton ':'';
     $('qText').textContent='Tocca sulla carta: dov\'è '+(it.t==='k'?'il cantone '+it.name:it.t==='l'?it.name:it.t==='v'||it.t==='p'||it.t==='c'?it.name:it.name)+'?';
@@ -2275,7 +2299,7 @@ function finishQ(ok,msg,extra){
   draw();
 }
 function quizTap(m){
-  const z=S.qz;if(z.answered)return;const q=z.qs[z.i];if(q.mode!=='localizza'){return}
+  const z=S.qz;if(z.answered)return;const q=z.qs[z.i];if(q.mode==='gioco'){gameTap(m,z,q);return}if(q.mode!=='localizza'){return}
   const it=q.it;let ok=false,msg='';
   const tap={x:m[0],y:m[1],col:'#D52B1E',dot:1,r:10};
   if(S.mod==='fiumi'&&(it.t==='f'||it.t==='w')){fiTapQ(q,m,tap);return}
@@ -2304,6 +2328,7 @@ function showResult(){
   const z=S.qz;z.over=true;syncChips();S.hl=null;S.marks=[];S.pinM=null;
   $('qProg').textContent='Finito';$('qScore').textContent='';$('qOpts').innerHTML='';$('qAns').hidden=true;
   const pct=Math.round(100*z.score/z.qs.length);
+  if(z.game){const mx=z.qs.length*3;$('qText').innerHTML='<div class="res"><b>'+z.pts+' punti su '+mx+'</b>'+z.score+' cantoni trovati su '+z.qs.length+' · tempo '+fmtT(Date.now()-z.t0)+'<br>'+(z.pts>=mx*.85?'Ottimo, conosci la Svizzera!':z.pts>=mx*.6?'Buon lavoro, si può ancora migliorare.':'Riprova: con un po\' di allenamento va meglio.')+(z.wrong.length?'<br>Da ripassare:<ul>'+z.wrong.map(q=>'<li>'+q.it.name+'</li>').join('')+'</ul>':'')+'</div>';$('qScore').textContent='';$('qFb').hidden=true;$('qNext').hidden=false;$('qNext').textContent='Rigioca';$('qNext').onclick=()=>{$('qNext').onclick=null;startQuiz()};$('qEnd').textContent='Chiudi';draw();return}
   $('qText').innerHTML='<div class="res"><b>'+z.score+' su '+z.qs.length+'</b>'+(pct>=80?'Molto bene!':pct>=50?'Buon lavoro, si può ancora migliorare.':'Riprova: con un po\' di allenamento va meglio.')+(z.wrong.length?'<ul>'+z.wrong.map(q=>'<li>'+(q.mode==='capoluogo'?q.it.name+' → '+capOf(q.it.k).n:q.it.name)+'</li>').join('')+'</ul>':'')+'</div>';
   $('qFb').hidden=true;$('qNext').hidden=false;$('qNext').textContent=z.wrong.length?'Ripassa gli sbagliati':'Nuovo quiz';
   $('qNext').onclick=()=>{$('qNext').onclick=null;if(z.wrong.length)startQuiz(z.wrong.map(q=>({...q})));else{resetModState();renderSetup();draw()}};

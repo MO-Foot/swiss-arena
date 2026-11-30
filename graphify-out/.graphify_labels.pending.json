@@ -2,7 +2,7 @@
   "0": "app.js",
   "1": "modTap",
   "2": "draw",
-  "3": "setMap",
+  "3": "applyCfg",
   "4": "shuffle",
   "5": "compLaunch",
   "6": "applyH",
@@ -14,5 +14,7 @@
   "12": "compRender",
   "13": "pmDens",
   "14": "pmMini",
-  "15": "regLegend"
+  "15": "regLegend",
+  "16": "checkText",
+  "17": "fiLegend"
 }

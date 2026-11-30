@@ -1,17 +1,17 @@
-# Graph Report - swiss-arena  (2026-11-03)
+# Graph Report - swiss-arena  (2026-11-30)
 
 ## Corpus Check
-- 3 files · ~7,792 words
+- 3 files · ~7,917 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .css 1)
 
 ## Summary
-- 264 nodes · 637 edges · 16 communities (13 shown, 3 thin omitted)
+- 267 nodes · 650 edges · 18 communities (14 shown, 4 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 12 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d26a626c`
+- Built from commit: `1ee6a7e8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,7 @@
 - app.js
 - modTap
 - draw
-- setMap
+- applyCfg
 - shuffle
 - compLaunch
 - applyH
@@ -31,25 +31,27 @@
 - pmDens
 - pmMini
 - regLegend
+- checkText
+- fiLegend
 
 ## God Nodes (most connected - your core abstractions)
-1. `draw()` - 43 edges
+1. `draw()` - 44 edges
 2. `setMap()` - 15 edges
 3. `modTap()` - 14 edges
 4. `applyH()` - 13 edges
 5. `polyPath()` - 12 edges
 6. `visible()` - 12 edges
-7. `compLaunch()` - 12 edges
-8. `satRender()` - 11 edges
-9. `liveTick()` - 11 edges
-10. `cantName()` - 11 edges
+7. `cantName()` - 12 edges
+8. `compLaunch()` - 12 edges
+9. `satRender()` - 11 edges
+10. `liveTick()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `startLive()` --indirect_call--> `liveTick()`  [INFERRED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 6 → community 3_
 - `ringKm2()` --calls--> `fmtN()`  [EXTRACTED]
   sorgenti/app.js → sorgenti/app.js  _Bridges community 10 → community 1_
 - `draw()` --calls--> `applyH()`  [EXTRACTED]
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 6 → community 1_
+- `polyPath()` --calls--> `applyH()`  [EXTRACTED]
   sorgenti/app.js → sorgenti/app.js  _Bridges community 6 → community 2_
 - `satRender()` --calls--> `applyH()`  [EXTRACTED]
   sorgenti/app.js → sorgenti/app.js  _Bridges community 6 → community 9_
@@ -59,39 +61,39 @@
 ## Import Cycles
 - None detected.
 
-## Communities (16 total, 3 thin omitted)
+## Communities (18 total, 4 thin omitted)
 
 ### Community 0 - "app.js"
 Cohesion: 0.03
 Nodes (47): ACT_LIST, BR, CANT_AL, CAT_NAMES, CATS, CFG, COMP, DB (+39 more)
 
 ### Community 1 - "modTap"
-Cohesion: 0.10
-Nodes (34): bandLabel(), cantKm2(), cantName(), cityList(), compTap(), fiDist(), fiIntro(), fiLegend() (+26 more)
+Cohesion: 0.12
+Nodes (35): bandLabel(), cantKm2(), cantName(), cityList(), compTap(), draw(), fiDist(), findCant() (+27 more)
 
 ### Community 2 - "draw"
-Cohesion: 0.16
-Nodes (29): bboxOf(), clipSeg(), compact(), compFill(), draw(), drawLakes(), drawModule(), drawPois() (+21 more)
+Cohesion: 0.14
+Nodes (26): bboxOf(), clipSeg(), compact(), compFill(), drawLakes(), drawModule(), drawPois(), drawRoads() (+18 more)
 
-### Community 3 - "setMap"
-Cohesion: 0.12
-Nodes (25): analyze(), applyCfg(), defCfg(), enabledMods(), enterLocked(), enterSat(), exitSat(), listCams() (+17 more)
+### Community 3 - "applyCfg"
+Cohesion: 0.50
+Nodes (5): applyCfg(), enabledMods(), mapAllows(), pmClose(), pmSetVis()
 
 ### Community 4 - "shuffle"
-Cohesion: 0.14
-Nodes (24): aliasesOf(), answerUI(), capOf(), checkText(), core(), fiAct(), fiEx(), fiLakesCH() (+16 more)
+Cohesion: 0.20
+Nodes (18): answerUI(), capOf(), fiAct(), fiLakesCH(), fiOpts(), fiQuestions(), fiShowQ(), fiWaterList() (+10 more)
 
 ### Community 5 - "compLaunch"
-Cohesion: 0.16
-Nodes (22): applyLayers(), chipCounts(), compInfo(), compLaunch(), compLegend(), compTabTo(), endSketch(), legendHTML() (+14 more)
+Cohesion: 0.12
+Nodes (29): applyLayers(), chipCounts(), chipHTML(), compInfo(), compLaunch(), compLegend(), compTabTo(), endSketch() (+21 more)
 
 ### Community 6 - "applyH"
-Cohesion: 0.16
-Nodes (19): applyH(), applyRec(), buildLSH(), consistent(), easeH(), evMap(), grayOf(), inBox() (+11 more)
+Cohesion: 0.11
+Nodes (30): analyze(), applyH(), applyRec(), buildLSH(), consistent(), easeH(), enterLocked(), enterSat() (+22 more)
 
 ### Community 7 - "lsGet"
-Cohesion: 0.15
-Nodes (13): bootCv(), camRot(), capture(), chipHTML(), initialMapId(), loadScript(), lsGet(), openTeacher() (+5 more)
+Cohesion: 0.12
+Nodes (19): bootCv(), camRot(), capture(), defCfg(), initialMapId(), loadCfg(), loadScript(), lsGet() (+11 more)
 
 ### Community 8 - "layoutView"
 Cohesion: 0.20
@@ -113,23 +115,27 @@ Nodes (3): compAllowed(), compHome(), compRender()
 Cohesion: 0.67
 Nodes (3): pmDens(), pmFeat(), polyArea()
 
+### Community 16 - "checkText"
+Cohesion: 0.70
+Nodes (5): aliasesOf(), checkText(), core(), fiEx(), norm()
+
 ## Knowledge Gaps
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `draw()` connect `draw` to `app.js`, `modTap`, `setMap`, `shuffle`, `compLaunch`, `applyH`, `layoutView`, `satRender`, `compRender`?**
+- **Why does `draw()` connect `modTap` to `app.js`, `draw`, `applyCfg`, `shuffle`, `compLaunch`, `applyH`, `layoutView`, `satRender`, `compRender`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.034482758620689655 - nodes in this community are weakly interconnected._
-- **Why does `setMap()` connect `setMap` to `app.js`, `draw`, `compLaunch`, `applyH`?**
+- **Why does `setMap()` connect `applyH` to `app.js`, `modTap`, `applyCfg`, `compLaunch`, `lsGet`?**
   _High betweenness centrality (0.001) - this node is a cross-community bridge._
 - **Should `modTap` be split into smaller, more focused modules?**
-  _Cohesion score 0.10338680926916222 - nodes in this community are weakly interconnected._
-- **Why does `modTap()` connect `modTap` to `app.js`, `draw`, `shuffle`?**
+  _Cohesion score 0.11932773109243698 - nodes in this community are weakly interconnected._
+- **Why does `modTap()` connect `modTap` to `app.js`, `shuffle`?**
   _High betweenness centrality (0.001) - this node is a cross-community bridge._
-- **Should `setMap` be split into smaller, more focused modules?**
-  _Cohesion score 0.11666666666666667 - nodes in this community are weakly interconnected._
-- **Should `shuffle` be split into smaller, more focused modules?**
-  _Cohesion score 0.14130434782608695 - nodes in this community are weakly interconnected._
+- **Should `draw` be split into smaller, more focused modules?**
+  _Cohesion score 0.13538461538461538 - nodes in this community are weakly interconnected._
+- **Should `compLaunch` be split into smaller, more focused modules?**
+  _Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected._
