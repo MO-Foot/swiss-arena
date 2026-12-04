@@ -1,0 +1,9 @@
+TID,DE,FR,EN
+dt1,Wehr,barrage mobile,barrage
+dt2,Pfeilermauer,barrage à contreforts,buttress dam
+dt3,Steinschüttdamm,digue en enrochement,rockfill dam
+dt4,Bogenreihenmauer,barrage à voûtes multiples,multiple arch dam
+dt5,Gewichtsmauer,barrage poids,gravity dam
+dt6,Bogengewichtsmauer,barrage poids-voûte,arch-gravity dam
+dt7,Erdschüttdamm,digue en terre,earthfill dam
+dt8,Bogenmauer,barrage voûte,arch dam
