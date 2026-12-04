@@ -2,18 +2,16 @@
   "0": "app.js",
   "1": "modTap",
   "2": "draw",
-  "3": "lsGet",
+  "3": "gsCoord",
   "4": "showQ",
   "5": "compLaunch",
   "6": "applyCfg",
   "7": "liveTick",
-  "8": "satRender",
-  "9": "lsSet",
-  "10": "tileToData",
+  "8": "satSchedule",
+  "9": "syncBase",
+  "10": "satRender",
   "11": "costruisci_dighe.py",
   "12": "layoutView",
   "13": "pmDens",
-  "14": "pmMini",
-  "16": "fiLegend",
-  "17": "regLegend"
+  "14": "pmMini"
 }

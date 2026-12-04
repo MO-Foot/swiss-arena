@@ -1,17 +1,17 @@
 # Graph Report - swiss-arena  (2026-12-04)
 
 ## Corpus Check
-- 5 files · ~10,068 words
+- 5 files · ~10,495 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: .csv 6, (none) 1)
 
 ## Summary
-- 299 nodes · 748 edges · 17 communities (13 shown, 4 thin omitted)
+- 306 nodes · 767 edges · 15 communities (13 shown, 2 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4094821f`
+- Built from commit: `b97f94b5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,23 +19,21 @@
 - app.js
 - modTap
 - draw
-- lsGet
+- gsCoord
 - showQ
 - compLaunch
 - applyCfg
 - liveTick
+- satSchedule
+- syncBase
 - satRender
-- lsSet
-- tileToData
 - costruisci_dighe.py
 - layoutView
 - pmDens
 - pmMini
-- fiLegend
-- regLegend
 
 ## God Nodes (most connected - your core abstractions)
-1. `draw()` - 48 edges
+1. `draw()` - 51 edges
 2. `showResult()` - 15 edges
 3. `setMap()` - 15 edges
 4. `cantName()` - 14 edges
@@ -43,95 +41,95 @@
 6. `applyH()` - 13 edges
 7. `polyPath()` - 12 edges
 8. `visible()` - 12 edges
-9. `showQ()` - 12 edges
-10. `compLaunch()` - 12 edges
+9. `proj()` - 12 edges
+10. `showQ()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `fiOpts()` --indirect_call--> `damAct()`  [INFERRED]
+- `satSchedule()` --indirect_call--> `satRender()`  [INFERRED]
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 8 → community 10_
+- `damTi()` --calls--> `findCant()`  [EXTRACTED]
   sorgenti/app.js → sorgenti/app.js  _Bridges community 1 → community 4_
 - `showInfo()` --calls--> `toLV95()`  [EXTRACTED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 8 → community 1_
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 3 → community 1_
 - `consistent()` --calls--> `applyH()`  [EXTRACTED]
   sorgenti/app.js → sorgenti/app.js  _Bridges community 2 → community 7_
 - `satRender()` --calls--> `applyH()`  [EXTRACTED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 2 → community 8_
-- `satRender()` --calls--> `setH()`  [EXTRACTED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 7 → community 8_
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 2 → community 10_
 
 ## Import Cycles
 - None detected.
 
-## Communities (17 total, 4 thin omitted)
+## Communities (15 total, 2 thin omitted)
 
 ### Community 0 - "app.js"
 Cohesion: 0.03
 Nodes (48): ACT_LIST, BASES, BR, CANT_AL, CAT_NAMES, CATS, CFG, COMP (+40 more)
 
 ### Community 1 - "modTap"
-Cohesion: 0.08
-Nodes (44): bandLabel(), cantKm2(), cantName(), cityList(), compTap(), damAct(), damArt(), damInfo() (+36 more)
+Cohesion: 0.09
+Nodes (38): bandLabel(), cantKm2(), cantName(), cityList(), compTap(), damInfo(), findCant(), findCom() (+30 more)
 
 ### Community 2 - "draw"
-Cohesion: 0.14
-Nodes (32): applyH(), bboxOf(), clipSeg(), compact(), compFill(), draw(), drawDams(), drawLakes() (+24 more)
+Cohesion: 0.12
+Nodes (38): applyH(), bboxOf(), clipSeg(), compact(), compFill(), draw(), drawDams(), drawLakes() (+30 more)
 
-### Community 3 - "lsGet"
-Cohesion: 0.25
-Nodes (9): camRot(), capture(), defCfg(), initialMapId(), loadCfg(), lsGet(), mapOK(), mapUI() (+1 more)
+### Community 3 - "gsCoord"
+Cohesion: 0.67
+Nodes (4): dataToTile(), gsCoord(), lv95ToWgs(), toLV95()
 
 ### Community 4 - "showQ"
-Cohesion: 0.14
-Nodes (25): aliasesOf(), answerUI(), capOf(), checkText(), core(), fiLakesCH(), fiOpts(), fiQuestions() (+17 more)
+Cohesion: 0.12
+Nodes (29): aliasesOf(), checkText(), core(), damAct(), damArt(), damTi(), fiAct(), fiDist() (+21 more)
 
 ### Community 5 - "compLaunch"
 Cohesion: 0.11
-Nodes (32): applyLayers(), askLen(), baseLbl(), chipCounts(), chipHTML(), compInfo(), compLaunch(), compLegend() (+24 more)
+Nodes (34): answerUI(), applyLayers(), askLen(), capOf(), chipCounts(), compInfo(), compLaunch(), compLegend() (+26 more)
 
 ### Community 6 - "applyCfg"
-Cohesion: 0.15
-Nodes (17): applyCfg(), compAllowed(), compHome(), compRender(), enabledMods(), endSketch(), mapAllows(), openTeacher() (+9 more)
+Cohesion: 0.13
+Nodes (21): applyCfg(), chipHTML(), compAllowed(), compHome(), compRender(), enabledMods(), endSketch(), mapAllows() (+13 more)
 
 ### Community 7 - "liveTick"
-Cohesion: 0.09
-Nodes (31): analyze(), applyRec(), bootCv(), buildLSH(), consistent(), easeH(), enterLocked(), enterSat() (+23 more)
+Cohesion: 0.06
+Nodes (45): analyze(), applyRec(), bootCv(), buildLSH(), camRot(), capture(), consistent(), defCfg() (+37 more)
 
-### Community 8 - "satRender"
-Cohesion: 0.17
-Nodes (16): dataToTile(), gsCoord(), gsGo(), lv95ToWgs(), satBox(), satClamp(), satFit(), satFrame() (+8 more)
+### Community 8 - "satSchedule"
+Cohesion: 0.32
+Nodes (8): gsGo(), satBox(), satClamp(), satFit(), satPan(), satSchedule(), satZoomAbs(), zoomCenter()
 
-### Community 9 - "lsSet"
-Cohesion: 0.29
-Nodes (7): lsSet(), pinHash(), pmReadTeacher(), saveCfg(), setBar(), setStyle(), tryPin()
-
-### Community 10 - "tileToData"
+### Community 9 - "syncBase"
 Cohesion: 0.67
-Nodes (3): lv95ToData(), tileToData(), wgsToLv95()
+Nodes (3): baseLbl(), baseThumbs(), syncBase()
+
+### Community 10 - "satRender"
+Cohesion: 0.25
+Nodes (8): lv95ToData(), satFrame(), satNote(), satPatch(), satRender(), satTile(), tileToData(), wgsToLv95()
 
 ### Community 12 - "layoutView"
-Cohesion: 0.40
-Nodes (5): applyDev(), detectDev(), layoutView(), zoomAt(), zoomCenter()
+Cohesion: 0.50
+Nodes (4): applyDev(), detectDev(), layoutView(), zoomAt()
 
 ### Community 13 - "pmDens"
 Cohesion: 0.67
 Nodes (3): pmDens(), pmFeat(), polyArea()
 
 ## Knowledge Gaps
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `draw()` connect `draw` to `app.js`, `modTap`, `showQ`, `compLaunch`, `applyCfg`, `liveTick`, `satRender`, `layoutView`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Why does `draw()` connect `draw` to `app.js`, `modTap`, `showQ`, `compLaunch`, `applyCfg`, `liveTick`, `satSchedule`, `satRender`, `layoutView`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.03389830508474576 - nodes in this community are weakly interconnected._
-- **Why does `setMap()` connect `liveTick` to `app.js`, `draw`, `lsGet`, `compLaunch`, `applyCfg`, `lsSet`?**
+- **Why does `setMap()` connect `liveTick` to `app.js`, `draw`, `compLaunch`, `applyCfg`?**
   _High betweenness centrality (0.001) - this node is a cross-community bridge._
 - **Should `modTap` be split into smaller, more focused modules?**
-  _Cohesion score 0.080338266384778 - nodes in this community are weakly interconnected._
-- **Why does `showResult()` connect `compLaunch` to `app.js`, `modTap`, `draw`, `showQ`?**
+  _Cohesion score 0.08677098150782361 - nodes in this community are weakly interconnected._
+- **Why does `showResult()` connect `compLaunch` to `app.js`, `modTap`, `draw`, `applyCfg`?**
   _High betweenness centrality (0.001) - this node is a cross-community bridge._
 - **Should `draw` be split into smaller, more focused modules?**
-  _Cohesion score 0.1431451612903226 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1166429587482219 - nodes in this community are weakly interconnected._
 - **Should `showQ` be split into smaller, more focused modules?**
-  _Cohesion score 0.14 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1206896551724138 - nodes in this community are weakly interconnected._

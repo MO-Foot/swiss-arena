@@ -1,8 +1,8 @@
 {
   "sorgenti/app.js": {
-    "mtime": 1796418275.8703349,
-    "seen": 1796418277.0417063,
-    "ast_hash": "a225a60a9f395ac2ba28c823d5ab6d0c",
+    "mtime": 1796418395.675915,
+    "seen": 1796418396.7694902,
+    "ast_hash": "025deec5706f0bd555ad14b7015c64e3",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -24,15 +24,15 @@
     "semantic_hash": ""
   },
   "sorgenti/markup.html": {
-    "mtime": 1796418275.9366553,
-    "seen": 1796418277.0417085,
-    "ast_hash": "e1713d5696478eb953669e8953e1316f",
+    "mtime": 1796418395.7766595,
+    "seen": 1796418396.7694921,
+    "ast_hash": "de22c9ce2a7fc1cc197a9fd9e3c826ad",
     "semantic_hash": ""
   },
   "sorgenti/app.css": {
-    "mtime": 1796418275.8486552,
-    "seen": 1796418277.0417037,
-    "ast_hash": "0dee705a26ae2d62c1dfdb1363e20ed2",
+    "mtime": 1796418395.6558247,
+    "seen": 1796418396.7694883,
+    "ast_hash": "79d630a599a6fc3575f6c461b30148fb",
     "semantic_hash": ""
   },
   "dati/dighe_UFE/costruisci_dighe.py": {

@@ -255,7 +255,7 @@ function draw(){
   }
   if(!clipped)clipped=doClip();
   if(S.mod!=='esplora')drawModule(ctx,H,W,Hh,k);else fiDraw(ctx,H,W,Hh,k);
-  drawLakes(ctx,H,W,Hh,k,L);drawRoads(ctx,H,W,Hh,k,L);drawPois(ctx,H,W,Hh,k,L);drawDams(ctx,H,W,Hh,k,L);popLabels(ctx,H,W,Hh,k);
+  drawLakes(ctx,H,W,Hh,k,L);drawRoads(ctx,H,W,Hh,k,L);drawPois(ctx,H,W,Hh,k,L);drawDams(ctx,H,W,Hh,k,L);drawMeas(ctx,H,k);popLabels(ctx,H,W,Hh,k);
   drawSketch(ctx,H,k);
   if(S.pinM&&(WEPS>0?1:-1)*wOf(H,S.pinM[0],S.pinM[1])>Math.abs(WEPS)){const[x,y]=applyH(H,S.pinM[0],S.pinM[1]),r=9*k;ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3.6*k;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.6*k;ctx.stroke()}
   if(clipped)ctx.restore();
@@ -383,7 +383,7 @@ $('view').addEventListener('click',e=>{
   if(!S.H||S.sketch)return;const cv=$('view'),r=cv.getBoundingClientRect();
   const sc=r.width/cv.width;
   const x=(e.clientX-r.left)/sc-S.mx,y=(e.clientY-r.top)/sc-S.my;
-  const m=applyH(S.Hi,x,y);if(S.mod!=='esplora'){modTap(m);return}const c=findCom(m[0],m[1]);
+  const m=applyH(S.Hi,x,y);if(S.meas&&S.meas.mode&&!(S.qz&&!S.qz.over)){measTap(m);return}if(S.mod!=='esplora'){modTap(m);return}const c=findCom(m[0],m[1]);
   S.pinM=m;S.sel=c;if(c)showInfo(c,m);else{const lk=findLake(m[0],m[1]);$('info').hidden=false;$('hint').hidden=true;$('iName').textContent=lk?lk.n:'Fuori dalla Svizzera';$('iSub').textContent=lk?'Lago':'Punto fuori dai confini nazionali';['iK','iD','iN'].forEach(i=>$(i).textContent='—');const l=toLV95(m[0],m[1]);$('iC').textContent='Coordinate LV95: '+fmtK(l[0])+' · '+fmtK(l[1])+' (km, approssimate)'}
   draw();
 });
@@ -886,7 +886,8 @@ function gameAsk(){
   $('gGo').onclick=go;$('gName').onkeydown=e=>{if(e.key==='Enter')go()};
   setTimeout(()=>$('gName').focus(),50);draw();
 }
-function syncBase(){document.querySelectorAll('#chips [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===SAT.layer));if($('qBase'))$('qBase').textContent=baseLbl()}
+function baseThumbs(){const T={sat:'ch.swisstopo.swissimage',grau:'ch.swisstopo.pixelkarte-grau',farbe:'ch.swisstopo.pixelkarte-farbe'};document.querySelectorAll('#chips .th[data-th]').forEach(e=>{const l=T[e.dataset.th];if(l&&!e.dataset.ok){e.dataset.ok=1;e.style.backgroundImage='url(https://wmts.geo.admin.ch/1.0.0/'+l+'/default/current/3857/9/266/180.jpeg)'}})}
+function syncBase(){baseThumbs();document.querySelectorAll('#chips [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===SAT.layer));if($('qBase'))$('qBase').textContent=baseLbl()}
 function baseLbl(){return 'Fondocarta: '+BASES.find(b=>b[0]===SAT.layer)[1]}
 $('qBase').addEventListener('click',()=>{const i=BASES.findIndex(b=>b[0]===SAT.layer);SAT.layer=BASES[(i+1)%BASES.length][0];syncBase();satSchedule()});
 function gameTimer(){clearInterval(_gT);const z=S.qz;const tick=()=>{if(!S.qz||S.qz!==z||z.over){clearInterval(_gT);return}$('qScore').textContent='Punti: '+z.pts+' · '+fmtT(gEl(z))};tick();_gT=setInterval(tick,500)}
@@ -1712,6 +1713,28 @@ $('gsIn').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('gsList')
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#gSearch'))$('gsList').hidden=true});
 $('view').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')gsCoord(evMap(e))});
 $('view').addEventListener('click',e=>{if(!S.noClick)gsCoord(evMap(e))});
+/* ---- strumento di misura (distanza / area) ---- */
+S.meas={mode:'',pts:[]};
+function measKm(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])*KM}
+function measFmt(v,u){return (v<10?v.toFixed(2):v<100?v.toFixed(1):Math.round(v)).toString().replace('.',',')+' '+u}
+function measUpd(){const m=S.meas,p=m.pts;$('mDist').setAttribute('aria-pressed',m.mode==='dist');$('mArea').setAttribute('aria-pressed',m.mode==='area');
+  let t='';if(!m.mode)t='Scegli Distanza o Area, poi tocca i punti sulla carta.';
+  else if(m.mode==='dist'){let d=0;for(let i=1;i<p.length;i++)d+=measKm(p[i-1],p[i]);t=p.length<2?'Tocca i punti del percorso sulla carta.':'<b>Lunghezza: '+measFmt(d,'km')+'</b>'+(p.length>2?'<br>'+(p.length-1)+' tratti':'')}
+  else{if(p.length<3)t='Tocca almeno 3 punti per delimitare un\'area.';else{let a=0,per=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1];per+=measKm(p[i],q)}a=Math.abs(a)/2*KM*KM;t='<b>Area: '+measFmt(a,'km²')+'</b><br>Perimetro: '+measFmt(per,'km')}}
+  $('mRes').innerHTML=t}
+function measTap(m){S.meas.pts.push([m[0],m[1]]);measUpd();draw()}
+function measSet(mode){S.meas.mode=mode;S.meas.pts=[];measUpd();draw()}
+$('zMeas').addEventListener('click',()=>{const b=$('measBox');b.hidden=!b.hidden;if(b.hidden){S.meas.mode='';S.meas.pts=[];draw()}else measUpd()});
+$('mDist').addEventListener('click',()=>measSet('dist'));$('mArea').addEventListener('click',()=>measSet('area'));
+$('mClr').addEventListener('click',()=>{S.meas.pts=[];measUpd();draw()});
+function drawMeas(ctx,H,k){const m=S.meas;if(!m||!m.mode||!m.pts.length)return;
+  const q=m.pts.map(p=>proj(H,p[0],p[1]));if(q.some(v=>!v))return;
+  ctx.lineJoin='round';ctx.lineCap='round';
+  const path=()=>{ctx.beginPath();q.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));if(m.mode==='area'&&q.length>2)ctx.closePath()};
+  if(m.mode==='area'&&q.length>2){path();ctx.fillStyle='rgba(213,43,30,.2)';ctx.fill()}
+  path();ctx.strokeStyle='#fff';ctx.lineWidth=5*k;ctx.stroke();ctx.strokeStyle='#D52B1E';ctx.lineWidth=2.4*k;ctx.stroke();
+  if(m.mode==='dist')for(let i=1;i<q.length;i++){const d=measKm(m.pts[i-1],m.pts[i]);drawTag(ctx,(q[i-1][0]+q[i][0])/2,(q[i-1][1]+q[i][1])/2-9*k,measFmt(d,'km'),k*.9,'#fff')}
+  q.forEach(v=>{ctx.beginPath();ctx.arc(v[0],v[1],4.5*k,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#D52B1E';ctx.lineWidth=2*k;ctx.stroke()})}
 /* barra moduli apribile */
 function setBar(off){document.body.classList.toggle('barOff',off);const t=$('barTog');t.textContent=off?'Moduli ▴':'▾';t.setAttribute('aria-label',off?'Mostra la barra dei moduli':'Nascondi la barra dei moduli');lsSet('swissarena.baroff',off?'1':'0')}
 $('barTog').addEventListener('click',()=>setBar(!document.body.classList.contains('barOff')));

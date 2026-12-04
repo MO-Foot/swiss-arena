@@ -3,8 +3,8 @@
  <div class="stage" id="stage">
   <video id="vid" playsinline muted autoplay></video>
   <canvas id="view" hidden></canvas>
-  <div id="satAttr" hidden>© swisstopo · SWISSIMAGE</div><div id="satMsg" hidden></div><div id="coordBox" hidden></div><div id="scaleBar" hidden><span></span><i></i></div>
-  <div id="zoomCtl" hidden><button type="button" id="zIn" aria-label="Ingrandisci">+</button><button type="button" id="zOut" aria-label="Allontana">−</button><button type="button" id="zReset" aria-label="Zoom iniziale" style="font-size:14px">1×</button></div>
+  <div id="satAttr" hidden>© swisstopo · SWISSIMAGE</div><div id="satMsg" hidden></div><div id="measBox" hidden><div class="mrow"><button type="button" id="mDist">Distanza</button><button type="button" id="mArea">Area</button></div><button type="button" id="mClr" class="mclr">Cancella</button><div id="mRes"></div></div><div id="coordBox" hidden></div><div id="scaleBar" hidden><span></span><i></i></div>
+  <div id="zoomCtl" hidden><button type="button" id="zIn" aria-label="Ingrandisci">+</button><button type="button" id="zOut" aria-label="Allontana">−</button><button type="button" id="zMeas" aria-label="Misura distanze e aree" title="Misura"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg></button><button type="button" id="zReset" aria-label="Zoom iniziale" style="font-size:14px">1×</button></div>
   <div class="top">
     <div class="state" id="state"><i></i><span id="stateTx">Carico…</span></div><span id="sub"></span>
     <div class="sp"></div>
@@ -30,10 +30,10 @@
       <div id="chipsWrap" hidden><div class="lvlh"><b>Livelli informativi</b><button class="fold" id="lvlTog" type="button" aria-label="Chiudi i livelli">▾</button></div>
         <div class="chips" id="chips">
           <button class="lg" type="button" data-g="b" aria-expanded="true"><span class="ar">▾</span> Fondocarta <i class="cnt"></i></button>
-          <button class="chip g-b" type="button" data-b="sat" aria-pressed="true">Satellite</button>
-          <button class="chip g-b" type="button" data-b="grau" aria-pressed="false">Mappa grigia</button>
-          <button class="chip g-b" type="button" data-b="farbe" aria-pressed="false">Mappa a colori</button>
-          <button class="chip g-b" type="button" data-b="none" aria-pressed="false">Nessuna</button>
+          <button class="chip g-b" type="button" data-b="sat" aria-pressed="true"><span class="th" data-th="sat"></span><span class="tx">Satellite</span></button>
+          <button class="chip g-b" type="button" data-b="grau" aria-pressed="false"><span class="th" data-th="grau"></span><span class="tx">Mappa grigia</span></button>
+          <button class="chip g-b" type="button" data-b="farbe" aria-pressed="false"><span class="th" data-th="farbe"></span><span class="tx">Mappa a colori</span></button>
+          <button class="chip g-b" type="button" data-b="none" aria-pressed="false"><span class="th" data-th="none"></span><span class="tx">Nessuna</span></button>
           <button class="lg" type="button" data-g="c" aria-expanded="true"><span class="ar">▾</span> Confini <i class="cnt"></i></button>
           <button class="chip g-c" type="button" data-l="naz" aria-pressed="false">Nazioni</button>
           <button class="chip g-c" type="button" data-l="cant" aria-pressed="true">Cantoni</button>
