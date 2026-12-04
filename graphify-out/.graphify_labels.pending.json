@@ -5,13 +5,16 @@
   "3": "lsGet",
   "4": "cantName",
   "5": "compLaunch",
-  "6": "applyH",
-  "7": "renderSetup",
+  "6": "lkInit",
+  "7": "pmOpen",
   "8": "satSchedule",
-  "9": "satRender",
-  "10": "fmtN",
+  "9": "showInfo",
+  "10": "applyCfg",
   "11": "aggiorna_grafo.py",
   "12": "layoutView",
   "13": "pmDens",
-  "14": "pmMini"
+  "14": "pmMini",
+  "15": "tileToData",
+  "16": "fiLegend",
+  "17": "regLegend"
 }

@@ -658,6 +658,8 @@ function drawLakes(ctx,H,W,Hh,k,L){
     ctx.textAlign='start'}
 }
 /* punti dei luoghi (città, cime, passi, laghi) come livelli */
+/* direzione (gradi da nord, in senso orario) della strada al passo */
+const PASS_AX={'Passo del San Gottardo':15,'Sempione':150,'Gran San Bernardo':165,'San Bernardino':10,'Furka':75,'Grimsel':150,'Susten':85,'Nufenen':110,'Lucomagno':170,'Giulia':85,'Bernina':150,'Flüela':100,'Albula':125,'Klausen':55};
 function drawPois(ctx,H,W,Hh,k,L){
   const rk=p=>p.n==='Berna'?0:p.cap?1:p.t==='v'?2+(5000-(p.e||0))/5000:p.t==='p'?3:4;
   const list=DB.poi.filter(p=>p.t==='c'?L.citta:p.t==='v'?L.cime:p.t==='p'?L.passi:0).sort((a,b)=>rk(a)-rk(b));
@@ -680,8 +682,13 @@ function drawPois(ctx,H,W,Hh,k,L){
       else{ctx.beginPath();ctx.arc(x,y,3.6*k,0,7);ctx.fillStyle='#fff';ctx.strokeStyle=ink;ctx.lineWidth=1.6*k;ctx.fill();ctx.stroke();fs=10.5;dxl=7*k;col='#f3f3f3'}
     }else if(p.t==='v'){ /* vetta: triangolo pieno */
       ctx.beginPath();ctx.moveTo(x,y-7.5*k);ctx.lineTo(x+6.5*k,y+5*k);ctx.lineTo(x-6.5*k,y+5*k);ctx.closePath();ctx.fillStyle='#7a4a1e';ctx.stroke();ctx.fill();dxl=9.5*k;col='#fff'}
-    else{ /* passo: due triangoli opposti (sella) */
-      ctx.beginPath();ctx.moveTo(x-7*k,y-5*k);ctx.lineTo(x,y);ctx.lineTo(x-7*k,y+5*k);ctx.closePath();ctx.moveTo(x+7*k,y-5*k);ctx.lineTo(x,y);ctx.lineTo(x+7*k,y+5*k);ctx.closePath();ctx.fillStyle='#E0A21B';ctx.stroke();ctx.fill();dxl=10*k;col='#FFD27A'}
+    else{ /* passo: simbolo classico, due barre con estremità svasate, parallele alla strada */
+      const bd=(PASS_AX[p.n.replace(/\s*\(.*\)/,'')]??90)*Math.PI/180,q2=proj(H,p.x+Math.sin(bd)*30,p.y-Math.cos(bd)*30);
+      let ux=1,uy=0;if(q2){const l=Math.hypot(q2[0]-x,q2[1]-y)||1;ux=(q2[0]-x)/l;uy=(q2[1]-y)/l}
+      const nx=-uy,ny=ux,g=4.2*k,L=7.5*k,f=4.5*k,T=(sx,sn)=>[x+ux*sx+nx*sn,y+uy*sx+ny*sn];
+      const bar=sg=>{const pts=[T(-L-f,sg*(g+f)),T(-L,sg*g),T(L,sg*g),T(L+f,sg*(g+f))];ctx.beginPath();pts.forEach((c,i)=>i?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1]));ctx.stroke()};
+      ctx.lineCap='butt';ctx.strokeStyle='#fff';ctx.lineWidth=7.4*k;bar(1);bar(-1);ctx.strokeStyle='#15110e';ctx.lineWidth=4*k;bar(1);bar(-1);
+      dxl=14*k;col='#FFD27A'}
     drawTag(ctx,x,y,short,k,col,dxl,fs);
     if((p.t==='v'||p.t==='p')&&p.e)drawTag(ctx,x,y+11*k,p.e+' m',k,'rgba(255,255,255,.85)',dxl,9)
   }
