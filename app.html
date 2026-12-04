@@ -1818,7 +1818,7 @@ h.addEventListener('click',()=>set(!b.classList.contains('lhide'),true));})();
 
 function chipCounts(){for(const h of $('chips').querySelectorAll('.lg')){const g=h.dataset.g;const n=[...$('chips').querySelectorAll('.g-'+g)].filter(b=>S.layers[b.dataset.l]).length;h.querySelector('.cnt').textContent=n||''}}
 $('chips').querySelectorAll('.lg').forEach(h=>h.addEventListener('click',()=>{const g=h.dataset.g;const c=$('chips').classList.toggle('gc-'+g);h.setAttribute('aria-expanded',!c);h.querySelector('.ar').textContent=c?'▸':'▾';chipCounts()}));
-['n','e'].forEach(g=>{$('chips').classList.add('gc-'+g);const h=$('chips').querySelector('.lg[data-g="'+g+'"]');h.setAttribute('aria-expanded','false');h.querySelector('.ar').textContent='▸'});
+
 $('lvlTog').addEventListener('click',()=>{const f=$('chipsWrap').classList.toggle('folded');$('lvlTog').textContent=f?'▴':'▾';$('lvlTog').setAttribute('aria-label',f?'Apri i livelli':'Chiudi i livelli')});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;if(b.dataset.b){SAT.layer=b.dataset.b;syncBase();satSchedule();return}const l=b.dataset.l;S.layers[l]=S.layers[l]?0:1;b.setAttribute('aria-pressed',!!S.layers[l]);draw()});
 
