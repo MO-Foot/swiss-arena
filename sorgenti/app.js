@@ -795,6 +795,7 @@ $('qBase').addEventListener('click',()=>{const i=BASES.findIndex(b=>b[0]===SAT.l
 function gameTimer(){clearInterval(_gT);const z=S.qz;const tick=()=>{if(!S.qz||S.qz!==z||z.over){clearInterval(_gT);return}$('qScore').textContent='Punti: '+z.pts+' · '+fmtT(gEl(z))};tick();_gT=setInterval(tick,500)}
 function gameTap(m,z,q){
   const it=q.it,c=findCant(m[0],m[1]),kk=c?DB.cant.indexOf(c)+1:0;
+  if(kk&&kk!==it.k&&(z.green.some(g=>g.k===kk)||(z.missed||[]).some(g=>g.k===kk)))return;
   const fb=$('qFb');fb.hidden=false;
   if(kk===it.k){
     const pt=Math.max(1,3-z.tries);z.pts+=pt;z.score++;z.green.push({k:it.k,col:pt===3?'rgba(47,125,50,.5)':pt===2?'rgba(140,170,40,.5)':'rgba(224,162,27,.5)'});
