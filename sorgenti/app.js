@@ -1686,6 +1686,32 @@ function applyDev(){
 (function(){const sel=$('devSel');sel.innerHTML='<option value="auto">Automatico</option>'+Object.keys(DEVN).map(k=>'<option value="'+k+'">'+DEVN[k]+'</option>').join('');sel.value=S.devPref;
   sel.addEventListener('change',()=>{S.devPref=sel.value;lsSet('swissarena.dev',S.devPref);applyDev()});
   window.addEventListener('resize',applyDev);window.addEventListener('orientationchange',()=>setTimeout(applyDev,200));applyDev();})();
+/* ---- stile geoportale: ricerca, coordinate, interruttore ---- */
+function setStyle(on){document.body.classList.toggle('geo',on);$('bStyle').textContent='Stile geoportale: '+(on?'sì':'no (classico)');$('bStyle').setAttribute('aria-pressed',on);lsSet('swissarena.stile',on?'geo':'classico');if(!on){$('gsList').hidden=true;$('coordBox').hidden=true}}
+$('bStyle').addEventListener('click',()=>setStyle(!document.body.classList.contains('geo')));
+setStyle(lsGet('swissarena.stile')!=='classico');
+let GSX=null;
+function gsIndex(){if(GSX)return GSX;const a=[];
+  for(const c of DB.com)a.push({n:c.n,x:c.c[0],y:c.c[1],t:'Comune',z:5,k:c.k});
+  DB.cant.forEach((c,i)=>{const k=i+1;if(c.c)a.push({n:cantName(k),x:c.c[0],y:c.c[1],t:'Cantone',z:1.6})});
+  for(const p of DB.poi){if(p.t==='l'){const l=DB.lake[p.li];if(l){const q=lakeLabelPos(l);if(q)a.push({n:p.n,x:q[0],y:q[1],t:'Lago',z:4})}}else a.push({n:p.n.replace(/\s*\(.*\)/,''),x:p.x,y:p.y,t:p.t==='c'?'Città':p.t==='v'?'Vetta':'Passo',z:5})}
+  for(const d of (DB.dam||[]))a.push({n:d.n.replace(/\s*\(.*\)/,''),x:d.x,y:d.y,t:'Diga',z:5});
+  a.forEach(o=>o.q=norm(o.n));return GSX=a}
+function gsGo(o){
+  $('gsList').hidden=true;$('gsIn').value=o.n;$('gsIn').blur();
+  S.marks=[{x:o.x,y:o.y,col:'#D52B1E',dot:1,r:10,label:o.n}];S.pinM=[o.x,o.y];S.hl=null;
+  if(S.sat){const s=S.sat;s.cx=o.x;s.cy=o.y;s.k=Math.min(s.kmax,Math.max(s.k,s.kmin*o.z));satClamp();satSchedule()}
+  if(S.H)draw();gsCoord([o.x,o.y])}
+function gsCoord(m){if(!document.body.classList.contains('geo')||!m)return;const l=toLV95(m[0],m[1]),w=lv95ToWgs(l[0],l[1]),f=n=>fmtN(n);
+  $('coordBox').hidden=false;$('coordBox').innerHTML='LV95: E '+f(l[0])+' · N '+f(l[1])+'<br>WGS84: '+w[1].toFixed(4).replace('.',',')+'° N, '+w[0].toFixed(4).replace('.',',')+'° E'}
+$('gsIn').addEventListener('input',()=>{const v=norm($('gsIn').value),L=$('gsList');if(v.length<2){L.hidden=true;return}
+  const m=gsIndex().filter(o=>o.q.includes(v)).sort((a,b)=>(b.q.startsWith(v)-a.q.startsWith(v))||(a.t==='Comune')-(b.t==='Comune')||a.n.localeCompare(b.n)).slice(0,8);
+  L.innerHTML=m.map((o,i)=>'<button type="button" data-i="'+i+'">'+esc(o.n)+'<small>'+o.t+'</small></button>').join('')||'<button type="button" disabled>Nessun risultato</button>';L.hidden=false;L._m=m});
+$('gsList').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)gsGo($('gsList')._m[+b.dataset.i])});
+$('gsIn').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('gsList').querySelector('button[data-i]');if(f)f.click()}else if(e.key==='Escape')$('gsList').hidden=true});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#gSearch'))$('gsList').hidden=true});
+$('view').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')gsCoord(evMap(e))});
+$('view').addEventListener('click',e=>{if(!S.noClick)gsCoord(evMap(e))});
 /* barra moduli apribile */
 function setBar(off){document.body.classList.toggle('barOff',off);const t=$('barTog');t.textContent=off?'Moduli ▴':'▾';t.setAttribute('aria-label',off?'Mostra la barra dei moduli':'Nascondi la barra dei moduli');lsSet('swissarena.baroff',off?'1':'0')}
 $('barTog').addEventListener('click',()=>setBar(!document.body.classList.contains('barOff')));

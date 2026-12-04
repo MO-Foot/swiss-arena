@@ -3,11 +3,12 @@
  <div class="stage" id="stage">
   <video id="vid" playsinline muted autoplay></video>
   <canvas id="view" hidden></canvas>
-  <div id="satAttr" hidden>© swisstopo · SWISSIMAGE</div><div id="satMsg" hidden></div><div id="scaleBar" hidden><span></span><i></i></div>
+  <div id="satAttr" hidden>© swisstopo · SWISSIMAGE</div><div id="satMsg" hidden></div><div id="coordBox" hidden></div><div id="scaleBar" hidden><span></span><i></i></div>
   <div id="zoomCtl" hidden><button type="button" id="zIn" aria-label="Ingrandisci">+</button><button type="button" id="zOut" aria-label="Allontana">−</button><button type="button" id="zReset" aria-label="Zoom iniziale" style="font-size:14px">1×</button></div>
   <div class="top">
     <div class="state" id="state"><i></i><span id="stateTx">Carico…</span></div><span id="sub"></span>
     <div class="sp"></div>
+    <div class="gsearch" id="gSearch"><input id="gsIn" type="search" placeholder="Cerca un luogo…" autocomplete="off" spellcheck="false" aria-label="Cerca un luogo"><div id="gsList" hidden></div></div>
     <span class="tbadge" id="roleBadge" hidden>Docente</span>
     <button class="fab" id="bRe" type="button" hidden>Riallinea</button>
     <button class="fab" id="bMenu" type="button" aria-pressed="false">Menu</button>
@@ -116,6 +117,7 @@
   <button id="pmBack" type="button" hidden>Torna alla missione</button>
 
   <div class="menu" id="menu" hidden>
+    <div><h3>Aspetto</h3><button class="btn" id="bStyle" type="button">Stile geoportale</button></div>
     <div id="devSect"><h3>Dispositivo</h3><select id="devSel" class="sel" aria-label="Dispositivo in uso"></select></div>
     <div id="mapSect"><h3>Carta</h3><select id="mapSel2" class="sel" aria-label="Carta in uso"></select></div>
     <div><h3>Fotocamera</h3></div>
