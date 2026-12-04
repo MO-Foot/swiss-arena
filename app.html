@@ -2198,7 +2198,7 @@ function startQuiz(retry){
   if(!S.H&&S.live===false&&!S.frame){}
   const qs=retry||makeQuestions();if(!qs.length)return;
   resetModState();S.learnPois=null;
-  S.qz={qs,i:0,score:0,wrong:[],over:false,answered:false,name:S.gName,tries:0,pts:0,green:[],t0:Date.now(),game:qs[0].mode==='gioco'};
+  S.qz={qs,i:0,score:0,wrong:[],over:false,answered:false,name:S.gName,kl:S.gKl,tries:0,pts:0,green:[],t0:Date.now(),game:qs[0].mode==='gioco'};
   if(S.qz.game){gameTimer();document.body.classList.add('gioco');$('qBase').hidden=!S.sat;$('qBase').textContent=baseLbl()}
   syncChips();$('card').classList.remove('folded');$('bFold').textContent='▾';$('setup').hidden=true;$('bAct').hidden=true;$('quiz').hidden=false;$('hint').hidden=true;$('qEnd').hidden=false;$('qEnd').textContent='Esci';$('qNext').onclick=null;
   showQ();
@@ -2212,9 +2212,34 @@ const LB_KEY='swissarena_classifica_cantoni';
 function lbLoad(){try{return JSON.parse(localStorage.getItem(LB_KEY)||'[]')}catch(e){return[]}}
 function lbSave(a){try{localStorage.setItem(LB_KEY,JSON.stringify(a))}catch(e){}}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function lbSorted(){return lbLoad().sort((a,b)=>b.p-a.p||a.t-b.t)}
-function lbHTML(me){const a=lbSorted().slice(0,10);if(!a.length)return '<div class="note">Ancora nessun risultato.</div>';
-  return '<table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:6px"><tr style="text-align:left;opacity:.7"><th>#</th><th>Nome</th><th>Punti</th><th>Tempo</th></tr>'+a.map((r,i)=>'<tr'+(me&&r.id===me?' style="font-weight:700;background:rgba(224,162,27,.3)"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+r.p+'</td><td>'+fmtT(r.t)+'</td></tr>').join('')+'</table>'}
+const LB_URL='';/* indirizzo Firebase Realtime Database, es. https://NOME-default-rtdb.europe-west1.firebasedatabase.app */
+const LB_PATH='classifica_cantoni';
+function lbClean(r){if(!r||typeof r!=='object')return null;const p=+r.p,t=+r.t;if(!isFinite(p)||!isFinite(t)||p<0||p>78||t<0)return null;return{id:String(r.id||''),n:String(r.n||'?').slice(0,20),k:String(r.k||'').slice(0,12),p:Math.round(p),t:Math.round(t),c:+r.c||0,d:String(r.d||'').slice(0,10),sent:r.sent}}
+function lbMerge(a,b){const m=new Map();for(const r of a.concat(b)){const c=lbClean(r);if(c&&c.id&&!m.has(c.id))m.set(c.id,c)}return[...m.values()]}
+function lbTables(all,me){
+  if(!all.length)return '<div class="note">Ancora nessun risultato.</div>';
+  const ord=(x,y)=>y.p-x.p||x.t-y.t;
+  const cl=new Map();for(const r of all){if(!r.k)continue;const key=r.k.toLowerCase();let c=cl.get(key);if(!c)cl.set(key,c={k:r.k,best:new Map()});const nk=r.n.toLowerCase(),o=c.best.get(nk);if(!o||ord(r,o)<0)c.best.set(nk,r)}
+  const classi=[...cl.values()].map(c=>{const v=[...c.best.values()];return{k:c.k,n:v.length,avg:v.reduce((u,x)=>u+x.p,0)/v.length}}).sort((x,y)=>y.avg-x.avg);
+  const th='<tr style="text-align:left;opacity:.7">',tb='<table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:4px">';
+  let h='';
+  if(classi.length)h+='<div style="margin-top:6px"><b>Classi</b> <span class="note">(media dei migliori punteggi degli allievi)</span>'+tb+th+'<th>#</th><th>Classe</th><th>Media</th><th>Allievi</th></tr>'+classi.map((c,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(c.k)+'</td><td>'+c.avg.toFixed(1).replace('.',',')+'</td><td>'+c.n+'</td></tr>').join('')+'</table></div>';
+  const top=all.slice().sort(ord).slice(0,10);
+  h+='<div style="margin-top:8px"><b>Allievi</b>'+tb+th+'<th>#</th><th>Nome</th><th>Classe</th><th>Punti</th><th>Tempo</th></tr>'+top.map((r,i)=>'<tr'+(me&&r.id===me?' style="font-weight:700;background:rgba(224,162,27,.3)"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.k)+'</td><td>'+r.p+'</td><td>'+fmtT(r.t)+'</td></tr>').join('')+'</table></div>';
+  return h}
+async function lbFetch(path,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const r=await fetch(LB_URL.replace(/\/$/,'')+'/'+LB_PATH+path,Object.assign({signal:c.signal},opt));if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function lbView(el,me){
+  const loc=lbLoad();el.innerHTML=lbTables(lbMerge(loc,[]),me)+'<div class="note" style="margin-top:4px">'+(LB_URL?'Aggiornamento della classifica online…':'Classifica solo su questo dispositivo.')+'</div>';
+  if(!LB_URL)return;
+  let note='';
+  try{
+    for(const r of loc.filter(x=>!x.sent)){const c=lbClean(r);if(!c)continue;await lbFetch('.json',{method:'POST',body:JSON.stringify({id:c.id,n:c.n,k:c.k,p:c.p,t:c.t,c:c.c,d:c.d})});r.sent=1}
+    lbSave(loc);
+    const rem=await lbFetch('.json')||{};
+    const all=lbMerge(Object.values(rem),loc);if(!el.isConnected)return;
+    el.innerHTML=lbTables(all,me)+'<div class="note" style="margin-top:4px">Classifica online di tutte le classi.</div>';
+  }catch(e){if(el.isConnected)el.innerHTML=lbTables(lbMerge(loc,[]),me)+'<div class="note" style="margin-top:4px">Classifica online non raggiungibile: vedi solo i risultati di questo dispositivo. I tuoi punti saranno inviati appena possibile.</div>'}
+}
 function gameAsk(){
   resetModState();S.learnPois=null;S.hl=null;S.marks=[];
   $('card').classList.remove('folded');$('bFold').textContent='▾';$('setup').hidden=true;$('bAct').hidden=true;$('quiz').hidden=false;$('hint').hidden=true;
@@ -2222,8 +2247,8 @@ function gameAsk(){
   $('qProg').textContent='Sfida: tutti i cantoni';$('qScore').textContent='';
   $('qText').textContent='Come ti chiami?';
   const names=[...new Set(lbLoad().map(r=>r.n))].slice(-30);
-  $('qOpts').innerHTML='<div style="display:flex;gap:8px"><input id="gName" list="gNames" maxlength="20" autocomplete="off" placeholder="Il tuo nome" value="" style="flex:1;min-height:48px;font:16px var(--font);padding:0 10px;border:1.5px solid var(--ink);border-radius:4px"><button class="btn pri" id="gGo" type="button" style="flex:none;width:110px">Inizia</button></div><datalist id="gNames">'+names.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><div style="margin-top:10px"><b>Classifica</b>'+lbHTML()+'</div>';
-  const go=()=>{const v=$('gName').value.trim();if(!v){$('gName').focus();return}S.gName=v.slice(0,20);startQuiz()};
+  $('qOpts').innerHTML='<div style="display:flex;gap:8px"><input id="gName" list="gNames" maxlength="20" autocomplete="off" placeholder="Il tuo nome" value="" style="flex:1;min-width:0;min-height:48px;font:16px var(--font);padding:0 10px;border:1.5px solid var(--ink);border-radius:4px"><input id="gKl" list="gKls" maxlength="12" autocomplete="off" placeholder="Classe" value="'+esc(S.gKl||'')+'" style="width:80px;min-height:48px;font:16px var(--font);padding:0 8px;border:1.5px solid var(--ink);border-radius:4px"><button class="btn pri" id="gGo" type="button" style="flex:none;width:110px">Inizia</button></div><datalist id="gNames">'+names.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><datalist id="gKls">'+[...new Set(lbLoad().map(r=>r.k).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist><div id="lbBox" style="margin-top:10px"></div>';
+  const go=()=>{const v=$('gName').value.trim(),kl=$('gKl').value.trim();if(!v){$('gName').focus();return}if(!kl){$('gKl').focus();return}S.gName=v.slice(0,20);S.gKl=kl.slice(0,12);startQuiz()};lbView($('lbBox'));
   $('gGo').onclick=go;$('gName').onkeydown=e=>{if(e.key==='Enter')go()};
   setTimeout(()=>$('gName').focus(),50);draw();
 }
@@ -2357,10 +2382,10 @@ function showResult(){
   const z=S.qz;z.over=true;syncChips();S.hl=null;S.marks=[];S.pinM=null;
   $('qProg').textContent='Finito';$('qScore').textContent='';$('qOpts').innerHTML='';$('qAns').hidden=true;
   const pct=Math.round(100*z.score/z.qs.length);
-  if(z.game){const mx=z.qs.length*3;z.tEnd=z.pauseAt||Date.now();$('qText').innerHTML='<div class="res"><b>'+z.pts+' punti su '+mx+'</b>'+z.score+' cantoni trovati su '+z.qs.length+' · tempo '+fmtT(gEl(z))+'<br>'+(z.pts>=mx*.85?'Ottimo, conosci la Svizzera!':z.pts>=mx*.6?'Buon lavoro, si può ancora migliorare.':'Riprova: con un po\' di allenamento va meglio.')+(z.wrong.length?'<br>Da ripassare:<ul>'+z.wrong.map(q=>'<li>'+q.it.name+'</li>').join('')+'</ul>':'')+'</div>';$('qScore').textContent='';$('qFb').hidden=true;$('qNext').hidden=false;const id=Date.now();const all=lbLoad();all.push({id,n:z.name||'?',p:z.pts,t:gEl(z),c:z.score,d:new Date().toISOString().slice(0,10)});lbSave(all);
-    const pos=lbSorted().findIndex(r=>r.id===id)+1;
-    $('qText').innerHTML+='<div style="margin-top:8px"><b>'+esc(z.name||'')+': '+pos+'° posto</b>'+lbHTML(id)+'<button class="btn" id="gReset" type="button" style="margin-top:8px;min-height:36px;font-size:13px">Azzera classifica</button></div>';
-    $('gReset').onclick=()=>{if(confirm('Cancellare tutta la classifica di questo dispositivo?')){lbSave([]);$('gReset').parentElement.querySelector('table')?.remove();$('gReset').remove()}};
+  if(z.game){const mx=z.qs.length*3;z.tEnd=z.pauseAt||Date.now();$('qText').innerHTML='<div class="res"><b>'+z.pts+' punti su '+mx+'</b>'+z.score+' cantoni trovati su '+z.qs.length+' · tempo '+fmtT(gEl(z))+'<br>'+(z.pts>=mx*.85?'Ottimo, conosci la Svizzera!':z.pts>=mx*.6?'Buon lavoro, si può ancora migliorare.':'Riprova: con un po\' di allenamento va meglio.')+(z.wrong.length?'<br>Da ripassare:<ul>'+z.wrong.map(q=>'<li>'+q.it.name+'</li>').join('')+'</ul>':'')+'</div>';$('qScore').textContent='';$('qFb').hidden=true;$('qNext').hidden=false;const id=Date.now()+'-'+Math.random().toString(36).slice(2,7);const all=lbLoad();all.push({id,n:z.name||'?',k:z.kl||'',p:z.pts,t:gEl(z),c:z.score,d:new Date().toISOString().slice(0,10)});lbSave(all);
+    $('qText').insertAdjacentHTML('beforeend','<div style="margin-top:8px"><b>'+esc(z.name||'')+' ('+esc(z.kl||'')+')</b><div id="lbBox"></div>'+(LB_URL?'':'<button class="btn" id="gReset" type="button" style="margin-top:8px;min-height:36px;font-size:13px">Azzera classifica</button>')+'</div>');
+    lbView($('lbBox'),id);
+    if($('gReset'))$('gReset').onclick=()=>{if(confirm('Cancellare tutta la classifica di questo dispositivo?')){lbSave([]);$('lbBox').innerHTML='';$('gReset').remove()}};
     $('qNext').textContent='Prossimo allievo';$('qNext').onclick=()=>{$('qNext').onclick=null;gameAsk()};$('qEnd').textContent='Chiudi';draw();return}
   $('qText').innerHTML='<div class="res"><b>'+z.score+' su '+z.qs.length+'</b>'+(pct>=80?'Molto bene!':pct>=50?'Buon lavoro, si può ancora migliorare.':'Riprova: con un po\' di allenamento va meglio.')+(z.wrong.length?'<ul>'+z.wrong.map(q=>'<li>'+(q.mode==='capoluogo'?q.it.name+' → '+capOf(q.it.k).n:q.it.name)+'</li>').join('')+'</ul>':'')+'</div>';
   $('qFb').hidden=true;$('qNext').hidden=false;$('qNext').textContent=z.wrong.length?'Ripassa gli sbagliati':'Nuovo quiz';
