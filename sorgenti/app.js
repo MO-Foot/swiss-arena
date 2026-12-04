@@ -279,7 +279,8 @@ function enterLocked(res,frame){
 }
 
 /* ---------- mappa satellitare swisstopo (senza carta fisica) ---------- */
-const SAT={tiles:new Map(),seq:0,fails:0,loaded:0,raf:0,url:(z,x,y)=>'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/'+z+'/'+x+'/'+y+'.jpeg'};
+const SAT={tiles:new Map(),seq:0,fails:0,loaded:0,raf:0,layer:'sat',url:(z,x,y)=>'https://wmts.geo.admin.ch/1.0.0/'+({sat:'ch.swisstopo.swissimage',grau:'ch.swisstopo.pixelkarte-grau',farbe:'ch.swisstopo.pixelkarte-farbe'}[SAT.layer]||'ch.swisstopo.swissimage')+'/default/current/3857/'+z+'/'+x+'/'+y+'.jpeg'};
+const BASES=[['sat','Satellite'],['grau','Mappa grigia'],['farbe','Mappa a colori'],['none','Nessuna (sfondo chiaro)']];
 function lv95ToWgs(E,N){const y=(E-2600000)/1e6,x=(N-1200000)/1e6;
   const lo=2.6779094+4.728982*y+0.791484*y*x+0.1306*y*x*x-0.0436*y*y*y,la=16.9023892+3.238272*x-0.270978*y*y-0.002528*x*x-0.0447*y*y*x-0.0140*x*x*x;
   return[lo*100/36,la*100/36]}
@@ -300,7 +301,7 @@ function satSchedule(){if(!S.sat||S.sat.raf)return;S.sat.raf=requestAnimationFra
 function satNote(){const m=$('satMsg');
   if(SAT.loaded===0&&SAT.fails>=6){m.textContent='Lo sfondo satellitare non si carica (serve internet). I confini e i quiz funzionano comunque.';m.hidden=false;clearTimeout(SAT.mt);SAT.mt=setTimeout(()=>{m.hidden=true},9000)}
   else m.hidden=true}
-function satTile(z,x,y){const k=z+'/'+x+'/'+y;let t=SAT.tiles.get(k);if(t){t.u=++SAT.seq;return t}
+function satTile(z,x,y){const k=SAT.layer+'/'+z+'/'+x+'/'+y;let t=SAT.tiles.get(k);if(t){t.u=++SAT.seq;return t}
   const im=new Image();t={im,ok:false,err:false,u:++SAT.seq};
   im.onload=()=>{t.ok=true;SAT.loaded++;satNote();satSchedule()};
   im.onerror=()=>{t.err=true;SAT.fails++;satNote();setTimeout(()=>{if(SAT.tiles.get(k)===t)SAT.tiles.delete(k)},4000)};
@@ -321,7 +322,7 @@ function satPatch(ctx,img,iz,ix,iy,z,x,y,P){
   ctx.setTransform(1,0,0,1,0,0)}
 function satRender(){const s=S.sat;if(!s)return;s.raf=0;
   const f=satFrame(),par=$('view').parentElement,r=f.width/par.clientWidth,sc=s.k*r,W=f.width,Hh=f.height,ctx=f.getContext('2d');
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1c2a25';ctx.fillRect(0,0,W,Hh);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=SAT.layer==='none'?'#e8ebe6':'#1c2a25';ctx.fillRect(0,0,W,Hh);
   const H=[sc,0,W/2-sc*s.cx,0,sc,Hh/2-sc*s.cy,0,0,1];setH(H);
   const mpp=KM*1000/sc;let z=Math.ceil(Math.log2(107000/(mpp*1.3)));z=Math.max(6,Math.min(18,z));
   const rng=zz=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const dd=applyH(S.Hi,W*i/10,Hh*j/10),t=dataToTile(dd[0],dd[1],zz);a=Math.min(a,t[0]);b=Math.min(b,t[1]);c=Math.max(c,t[0]);d=Math.max(d,t[1])}
@@ -329,10 +330,10 @@ function satRender(){const s=S.sat;if(!s)return;s.raf=0;
   let R=rng(z);while((R[2]-R[0]+1)*(R[3]-R[1]+1)>140&&z>6){z--;R=rng(z)}
   const P=(zz)=>(tx,ty)=>{const d=tileToData(zz,tx,ty);return[sc*(d[0]-s.cx)+W/2,sc*(d[1]-s.cy)+Hh/2]};
   const Pz=P(z);
-  for(let y=R[1];y<=R[3];y++)for(let x=R[0];x<=R[2];x++){
+  if(SAT.layer!=='none')for(let y=R[1];y<=R[3];y++)for(let x=R[0];x<=R[2];x++){
     const t=satTile(z,x,y);
     if(t.ok){satPatch(ctx,t.im,z,x,y,z,x,y,Pz);continue}
-    for(let up=1;up<=4&&z-up>=0;up++){const pz=z-up,px=x>>up,py=y>>up,k=pz+'/'+px+'/'+py,pt=SAT.tiles.get(k);
+    for(let up=1;up<=4&&z-up>=0;up++){const pz=z-up,px=x>>up,py=y>>up,k=SAT.layer+'/'+pz+'/'+px+'/'+py,pt=SAT.tiles.get(k);
       if(pt&&pt.ok){satPatch(ctx,pt.im,pz,px,py,z,x,y,Pz);break}}}
   draw()}
 function enterSat(){
@@ -674,7 +675,7 @@ function drawPois(ctx,H,W,Hh,k,L){
 }
 function fillRings(ctx,rs,H,col,line){ctx.beginPath();polyPath(ctx,rs,H);ctx.fillStyle=col;ctx.fill('evenodd');if(line){ctx.strokeStyle=line.c;ctx.lineWidth=line.w;ctx.stroke()}}
 function drawModule(ctx,H,W,Hh,k){
-  if(S.qz&&S.qz.game)for(const g of S.qz.green)fillRings(ctx,DB.cant[g.k-1].r,H,g.col,{c:'#2F7D32',w:2.4*k});
+  if(S.qz&&S.qz.game)for(const g of S.qz.green.concat(S.qz.missed||[])){fillRings(ctx,DB.cant[g.k-1].r,H,g.col,{c:'rgba(0,0,0,.7)',w:1.9*k});fillRings(ctx,DB.cant[g.k-1].r,H,'rgba(0,0,0,0)',{c:'#FF3B2F',w:1.2*k})}
   if(S.hl2&&S.hl2.k)fillRings(ctx,DB.cant[S.hl2.k-1].r,H,S.hl2.col,{c:S.hl2.line||S.hl2.col,w:3.6*k});
   const hl=S.hl;
   if(hl){
@@ -703,7 +704,7 @@ function drawModule(ctx,H,W,Hh,k){
 const MODES={cantoni:[['impara','Impara'],['localizza','Localizza'],['nomina','Nomina'],['capoluogo','Capoluogo']],luoghi:[['impara','Impara'],['localizza','Localizza'],['nomina','Nomina']]};
 const CATS=[['c','Città'],['v','Cime'],['p','Passi'],['l','Laghi']];
 function chipHTML(list,sel,attr){return list.map(([v,t])=>`<button class="chip" type="button" data-${attr}="${v}" aria-pressed="${sel(v)}">${t}</button>`).join('')}
-function resetModState(){document.body.classList.remove('gioco');S.actOpen=true;S.cmpFill=null;S.cmpL=null;$('lBack').hidden=true;S.hl2=null;S.popMap=null;S.hl=null;S.marks=[];S.pinM=null;S.sel=null;S.learnPois=null;S.qz=null;$('quiz').hidden=true;$('learn').hidden=true;$('info').hidden=true}
+function resetModState(){document.body.classList.remove('gioco');$('qBase').hidden=true;S.actOpen=true;S.cmpFill=null;S.cmpL=null;$('lBack').hidden=true;S.hl2=null;S.popMap=null;S.hl=null;S.marks=[];S.pinM=null;S.sel=null;S.learnPois=null;S.qz=null;$('quiz').hidden=true;$('learn').hidden=true;$('info').hidden=true}
 const TILES={popolazione:[['mappa_c','Mappa dei cantoni','Colori in base agli abitanti'],['mappa_d','Mappa dei distretti','Colori in base agli abitanti'],['classifica','Classifica','I più e i meno popolati'],['piu','Chi ha più abitanti?','Confronta due cantoni'],['stima','Quanti abitanti?','Indovina la fascia di un cantone']],cantoni:[['impara','Impara','Tocca un cantone: vedi nome e capoluogo'],['localizza','Dove si trova?','Trova il cantone sulla carta'],['nomina','Come si chiama?','Leggi il nome del cantone evidenziato'],['capoluogo','Capoluogo','Qual è il capoluogo di questo cantone?'],['gioco','Sfida: tutti i cantoni','26 cantoni, 3 tentativi ciascuno, punti e tempo']],regioni:[['impara','Impara','Tocca una regione: vedi nome e caratteristiche'],['localizza','Dove si trova?','Trova la regione sulla carta'],['nomina','Come si chiama?','Leggi il nome della regione evidenziata'],['foto','Dalla foto alla regione','Da quale regione viene questa foto?']],fiumi:[['impara','Impara','Tocca un fiume o un lago: vedi nome e valli'],['localizza','Dove si trova?','Trova il fiume sulla carta'],['nomina','Come si chiama?','Leggi il nome del fiume evidenziato'],['valli','Valli attraversate','In quale valle scorre questo fiume?'],['bacini','Bacini e mari','A quale bacino appartiene? In quale mare finisce?'],['laghi','I laghi','Riconosci e trova i laghi'],['perche','Perché?','Domande per capire i fiumi del Ticino']],luoghi:[['impara','Impara','Tocca un punto e leggi le informazioni'],['localizza','Dove si trova?','Tocca il luogo sulla carta'],['nomina','Come si chiama?','Riconosci il luogo evidenziato']]};
 function renderSetup(){
   const m=S.mod;if(m==='pm'){$('comp').hidden=true;$('setup').hidden=true;$('chipsWrap').hidden=true;return}
@@ -780,7 +781,7 @@ function startQuiz(retry){
   const qs=retry||makeQuestions();if(!qs.length)return;
   resetModState();S.learnPois=null;
   S.qz={qs,i:0,score:0,wrong:[],over:false,answered:false,tries:0,pts:0,green:[],t0:Date.now(),game:qs[0].mode==='gioco'};
-  if(S.qz.game){gameTimer();document.body.classList.add('gioco')}
+  if(S.qz.game){gameTimer();document.body.classList.add('gioco');$('qBase').hidden=!S.sat;$('qBase').textContent=baseLbl()}
   syncChips();$('card').classList.remove('folded');$('bFold').textContent='▾';$('setup').hidden=true;$('bAct').hidden=true;$('quiz').hidden=false;$('hint').hidden=true;$('qEnd').hidden=false;$('qEnd').textContent='Esci';$('qNext').onclick=null;
   showQ();
 }
@@ -789,6 +790,8 @@ function gEl(z){return (z.tEnd||z.pauseAt||Date.now())-z.t0-(z.pausedMs||0)}
 function gPause(z){if(!z.pauseAt)z.pauseAt=Date.now()}
 function gResume(z){if(z.pauseAt){z.pausedMs=(z.pausedMs||0)+Date.now()-z.pauseAt;z.pauseAt=0}}
 let _gT=null;
+function baseLbl(){return 'Fondocarta: '+BASES.find(b=>b[0]===SAT.layer)[1]}
+$('qBase').addEventListener('click',()=>{const i=BASES.findIndex(b=>b[0]===SAT.layer);SAT.layer=BASES[(i+1)%BASES.length][0];$('qBase').textContent=baseLbl();satSchedule()});
 function gameTimer(){clearInterval(_gT);const z=S.qz;const tick=()=>{if(!S.qz||S.qz!==z||z.over){clearInterval(_gT);return}$('qScore').textContent='Punti: '+z.pts+' · '+fmtT(gEl(z))};tick();_gT=setInterval(tick,500)}
 function gameTap(m,z,q){
   const it=q.it,c=findCant(m[0],m[1]),kk=c?DB.cant.indexOf(c)+1:0;
@@ -802,8 +805,9 @@ function gameTap(m,z,q){
   z.tries++;
   if(z.tries>=3){
     z.answered=true;gPause(z);z.wrong.push(q);fb.className='fb no';fb.textContent='Tentativi finiti. Il cantone '+it.name+' è in verde.';
-    S.hl={k:it.k,col:'rgba(47,125,50,.45)',line:'#2F7D32'};S.marks=[];
-    $('qNext').hidden=false;$('qNext').textContent=z.i+1>=z.qs.length?'Vedi il risultato':'Avanti';draw();return;
+    fb.textContent='Era qui: il cantone '+it.name+' (in arancione).';z.missed=z.missed||[];z.missed.push({k:it.k,col:'rgba(255,150,0,.6)'});
+    S.hl={k:it.k,col:'rgba(255,150,0,.75)',line:'#FF9600'};S.marks=[];$('qNext').hidden=true;draw();
+    setTimeout(()=>{if(S.qz!==z||z.over)return;z.i++;if(z.i>=z.qs.length)showResult();else showQ()},2600);return;
   }
   fb.className='fb no';fb.textContent=(kk?'No: quello è il cantone '+cantName(kk)+'.':'No: hai toccato fuori dai cantoni.')+' Riprova ('+(3-z.tries)+(3-z.tries===1?' tentativo rimasto':' tentativi rimasti')+').';
   S.hl=kk?{k:kk,col:'rgba(213,43,30,.3)',line:'#D52B1E'}:null;S.marks=[];draw();
