@@ -340,7 +340,7 @@ function enterSat(){
   document.body.classList.add('sat');
   pauseLive();stopStream();['bFz','bSw','bRe','camSel','bGo'].forEach(i=>$(i).hidden=true);
   S.sat={k:1,cx:0,cy:0,raf:0};satFit();S.sel=null;S.pinM=null;S.vz=1;S.vx=0;S.vy=0;S.mx=0;S.my=0;S.frame=null;
-  $('view').hidden=false;$('info').hidden=true;$('chipsWrap').hidden=S.mod==='pm';$('hint').hidden=false;$('hint').textContent='Tocca un punto della mappa. Trascina per spostarti, pizzica per ingrandire.';
+  $('view').hidden=false;$('info').hidden=true;$('chipsWrap').hidden=S.mod==='pm';$('hint').hidden=true;
   setState('Mappa satellitare','ok');$('sub').textContent='swisstopo SWISSIMAGE';
   satRender()}
 function exitSat(){
