@@ -11,7 +11,7 @@ const MAPS={
 const KN={ZH:'Zurigo',BE:'Berna',LU:'Lucerna',UR:'Uri',SZ:'Svitto',OW:'Obvaldo',NW:'Nidvaldo',GL:'Glarona',ZG:'Zugo',FR:'Friburgo',SO:'Soletta',BS:'Basilea Città',BL:'Basilea Campagna',SH:'Sciaffusa',AR:'Appenzello Esterno',AI:'Appenzello Interno',SG:'San Gallo',GR:'Grigioni',AG:'Argovia',TG:'Turgovia',TI:'Ticino',VD:'Vaud',VS:'Vallese',NE:'Neuchâtel',GE:'Ginevra',JU:'Giura'};
 const GEO={cx:[1759.323222832368,895.8339284145278,0.016159342528644233],cy:[1252.2332498214953,0.0190945177211006,-897.0730979843017],E0:2660000,N0:1185000,div:100000};
 const $=id=>document.getElementById(id);
-const S={cv:null,ready:false,H:null,Hi:null,frame:null,sel:null,layers:{naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0},mod:'esplora',mode:'impara',cats:{c:1,v:0,p:0,l:0},ans:'scegli',qz:null,hl:null,marks:[],learnPois:null,stream:null,busy:false,live:false,raw:document.createElement('canvas'),prevGray:null,lastT:0,lastRec:0,facing:'environment',pinM:null,devId:null,devs:[]};
+const S={cv:null,ready:false,H:null,Hi:null,frame:null,sel:null,layers:{naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,ferr:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0},mod:'esplora',mode:'impara',cats:{c:1,v:0,p:0,l:0},ans:'scegli',qz:null,hl:null,marks:[],learnPois:null,stream:null,busy:false,live:false,raw:document.createElement('canvas'),prevGray:null,lastT:0,lastRec:0,facing:'environment',pinM:null,devId:null,devs:[]};
 
 /* ---------- dati ---------- */
 const DB=JSON.parse($('chdata').textContent);
@@ -256,7 +256,7 @@ function draw(){
   }
   if(!clipped)clipped=doClip();
   if(S.mod!=='esplora')drawModule(ctx,H,W,Hh,k);else fiDraw(ctx,H,W,Hh,k);
-  drawLakes(ctx,H,W,Hh,k,L);drawRoads(ctx,H,W,Hh,k,L);drawPois(ctx,H,W,Hh,k,L);drawDams(ctx,H,W,Hh,k,L);drawMeas(ctx,H,k);popLabels(ctx,H,W,Hh,k);
+  drawLakes(ctx,H,W,Hh,k,L);drawRoads(ctx,H,W,Hh,k,L);drawRail(ctx,H,W,Hh,k,L);drawPois(ctx,H,W,Hh,k,L);drawDams(ctx,H,W,Hh,k,L);drawMeas(ctx,H,k);popLabels(ctx,H,W,Hh,k);
   drawSketch(ctx,H,k);
   if(S.pinM&&(WEPS>0?1:-1)*wOf(H,S.pinM[0],S.pinM[1])>Math.abs(WEPS)){const[x,y]=applyH(H,S.pinM[0],S.pinM[1]),r=9*k;ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3.6*k;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.6*k;ctx.stroke()}
   if(clipped)ctx.restore();
@@ -608,11 +608,11 @@ function cityList(){if(CITIES&&CITIES_ID===S.mapId)return CITIES;const set=new S
   for(const c of DB.com){const h=c.h||0;if(h>=25000||(kd&&DB.K[c.k]===kd&&h>=10000))set.add(c)}
   for(const p of DB.poiAll)if(p.cap){const c=findCom(p.x,p.y);if(c)set.add(c)}
   CITIES=[...set].sort((a,b)=>(b.h||0)-(a.h||0));CITIES_ID=S.mapId;return CITIES}
-const QZOFF=['dighe','strade','nomi','ncant','ncity','nfiumi','nlaghi','laghi','cime','passi','citta','pop','reg'];
+const QZOFF=['dighe','strade','ferr','nomi','ncant','ncity','nfiumi','nlaghi','laghi','cime','passi','citta','pop','reg'];
 function eff(){const L=Object.assign({},S.layers);if(S.qz&&!S.qz.over){for(const l of QZOFF)L[l]=0;if(S.qz.game)for(const l of ['com','dist','fiumi','naz'])L[l]=0}return L}
 function syncChips(){chipCounts();if(typeof syncBase==='function')syncBase();const qz=!!(S.qz&&!S.qz.over);[...$('chips').children].forEach(b=>{const l=b.dataset.l;if(!l)return;b.setAttribute('aria-pressed',!!S.layers[l]);const nm=QZOFF.includes(l);b.disabled=qz&&nm;b.title=qz&&nm?'Spenti durante il quiz':''})}
 function applyLayers(o){for(const l in o)S.layers[l]=o[l]?1:0;syncChips()}
-const LAY0={naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0};
+const LAY0={naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,ferr:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0};
 const LAYPRE={cantoni:LAY0,fiumi:Object.assign({},LAY0,{fiumi:1,nfiumi:1,laghi:1,nlaghi:1,dighe:1}),regioni:Object.assign({},LAY0,{reg:1}),popolazione:LAY0};LAYPRE.luoghi=LAY0;
 function lugLayers(){applyLayers({citta:S.cats.c,cime:S.cats.v,passi:S.cats.p,laghi:S.cats.l,nlaghi:S.cats.l})}
 function modLayers(m){const p=LAYPRE[m];if(!p)return;const o={};for(const l in p)o[l]=(T.lay[l]===0?0:p[l]);applyLayers(o)}
@@ -645,6 +645,15 @@ function drawRoads(ctx,H,W,Hh,k,L){
   for(const pass of [0,1])for(const c of DB.road){if(!visible(c.b,H,W,Hh))continue;ctx.beginPath();polyPath(ctx,c.r,H);
     const w=c.k==='a'?1.3:0.9;if(pass===0){ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=(w+0.8)*k}else{ctx.strokeStyle=c.k==='a'?'#F28C28':'#F6C177';ctx.lineWidth=w*k}ctx.stroke()}
   ctx.lineCap='butt'
+}
+/* ferrovie (swissTLM3D, semplificate): linea scura con trattini bianchi */
+function railInit(){if(DB.rlOk)return;DB.rlOk=1;for(const c of (DB.rail||[])){c.r=parsePath(c.p);c.b=bboxOf(c.r);delete c.p}}
+function railPath(ctx,c,H){for(const r of c.r){const n=r.length/2;let open=false,lx=0,ly=0;for(let i=0;i<n-1;i++){const sg=clipSeg(H,r[2*i],r[2*i+1],r[2*i+2],r[2*i+3]);if(!sg){open=false;continue}const p=applyH(H,sg[0],sg[1]),q=applyH(H,sg[2],sg[3]);if(!open||Math.abs(p[0]-lx)>0.5||Math.abs(p[1]-ly)>0.5)ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);lx=q[0];ly=q[1];open=true}}}
+function drawRail(ctx,H,W,Hh,k,L){
+  if(!L.ferr)return;railInit();const vis=DB.rail.filter(c=>visible(c.b,H,W,Hh));ctx.lineCap='butt';ctx.lineJoin='round';
+  for(const pass of [0,1]){if(pass===1)ctx.setLineDash([3.2*k,3.2*k]);
+    for(const c of vis){ctx.beginPath();railPath(ctx,c,H);if(pass===0){ctx.strokeStyle='#1b1b1b';ctx.lineWidth=1.5*k}else{ctx.strokeStyle='#fff';ctx.lineWidth=0.8*k}ctx.stroke()}}
+  ctx.setLineDash([]);ctx.lineCap='butt'
 }
 /* laghi precisi (swissTLM3D): contorni + nomi */
 function lkInit(){if(DB.lkOk)return;DB.lkOk=1;DB.lk=(DB.lk||[]);for(const c of DB.lk){c.r=parsePath(c.p);c.b=bboxOf(c.r);delete c.p;let br=c.r[0],ba=0;for(const r of c.r){const bb=bboxOf([r]),a=(bb[2]-bb[0])*(bb[3]-bb[1]);if(a>ba){ba=a;br=r}}let sx=0,sy=0,n=br.length/2;for(let i=0;i<br.length;i+=2){sx+=br[i];sy+=br[i+1]}c.lp=[sx/n,sy/n];c.w=Math.max(c.b[2]-c.b[0],c.b[3]-c.b[1])}DB.lk.sort((a,b)=>b.a-a.a)}
@@ -1571,7 +1580,7 @@ $('pmGo').addEventListener('click',()=>{pmReadTeacher();$('menu').hidden=true;pm
 const ACT_LIST={cantoni:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['capoluogo','Capoluogo']],luoghi:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?']],fiumi:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['valli','Valli attraversate'],['bacini','Bacini e mari'],['laghi','I laghi'],['dighe','Le dighe'],['perche','Perché?']],regioni:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['foto','Dalla foto alla regione']],popolazione:[['mappa_c','Mappa dei cantoni'],['mappa_d','Mappa dei distretti'],['classifica','Classifica'],['piu','Chi ha più abitanti?'],['stima','Quanti abitanti?']]};
 const MOD_NAMES={esplora:'Esplora',cantoni:'Cantoni',luoghi:'Luoghi',popolazione:'Popolazione',competenze:'Sfide',regioni:'Regioni naturali',fiumi:'Acque'};
 const CAT_NAMES={c:'Città',v:'Cime',p:'Passi',l:'Laghi'};
-const LAY_NAMES={naz:'Nazioni',cant:'Cantoni',dist:'Distretti',com:'Comuni',ncant:'Nomi cantoni',nomi:'Nomi comuni',ncity:'Nomi città (principali)',nfiumi:'Nomi fiumi',nlaghi:'Nomi laghi',dighe:'Dighe',reg:'Regioni naturali',fiumi:'Fiumi',laghi:'Laghi',strade:'Autostrade',cime:'Vette',passi:'Passi',citta:'Città',pop:'Popolazione'};
+const LAY_NAMES={naz:'Nazioni',cant:'Cantoni',dist:'Distretti',com:'Comuni',ncant:'Nomi cantoni',nomi:'Nomi comuni',ncity:'Nomi città (principali)',nfiumi:'Nomi fiumi',nlaghi:'Nomi laghi',dighe:'Dighe',reg:'Regioni naturali',fiumi:'Fiumi',laghi:'Laghi',strade:'Autostrade',ferr:'Ferrovie',cime:'Vette',passi:'Passi',citta:'Città',pop:'Popolazione'};
 function defCfg(){const a={};for(const m in ACT_LIST){a[m]={};ACT_LIST[m].forEach(x=>a[m][x[0]]=1)}return{mods:{esplora:1,cantoni:1,luoghi:1,popolazione:1,competenze:1,regioni:1,fiumi:1},acts:a,cats:{c:1,v:1,p:1,l:1},lay:{com:1,dist:1,cant:1,nomi:1},n:10,ans:'scegli',q:'',pm:{on:0,mod:'',proc:'',tema:'',dif:0,id:''},map:''}}
 let T=defCfg();S.teacher=false;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

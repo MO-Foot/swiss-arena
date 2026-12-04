@@ -1,8 +1,8 @@
 {
   "sorgenti/app.js": {
-    "mtime": 1796418572.775708,
-    "seen": 1796418573.7368808,
-    "ast_hash": "3b7f917d7d6b7028bed375a6fb178102",
+    "mtime": 1796425222.3098118,
+    "seen": 1796425223.4466536,
+    "ast_hash": "8fa02fa990433a63e041529e87217d5c",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -24,14 +24,14 @@
     "semantic_hash": ""
   },
   "sorgenti/markup.html": {
-    "mtime": 1796418572.8366659,
-    "seen": 1796418573.7368832,
-    "ast_hash": "02d1d92a5c9a102b2eefd86bff8c3f5b",
+    "mtime": 1796425222.3800147,
+    "seen": 1796425223.4466555,
+    "ast_hash": "f00c77d9e8b4c1d9d619779bc948a973",
     "semantic_hash": ""
   },
   "sorgenti/app.css": {
-    "mtime": 1796418572.7585409,
-    "seen": 1796418573.7368793,
+    "mtime": 1796425222.2960145,
+    "seen": 1796425223.4466524,
     "ast_hash": "efc8c88106337fa9b0dccfec314df3f7",
     "semantic_hash": ""
   },
@@ -39,6 +39,12 @@
     "mtime": 1796417356.1859446,
     "seen": 1796417448.649596,
     "ast_hash": "5730449abcb0bd9657344b479d12d5d4",
+    "semantic_hash": ""
+  },
+  "dati/ferrovie/costruisci_ferrovie.py": {
+    "mtime": 1796425197.5722744,
+    "seen": 1796425223.4466505,
+    "ast_hash": "e51cb58c8a807e3621e6ab08f3f8db44",
     "semantic_hash": ""
   }
 }
