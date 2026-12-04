@@ -331,8 +331,9 @@ body.geo #app #zoomCtl button{border-radius:4px;border:0;background:#D52B1E;box-
 body.geo #app #zoomCtl{gap:6px}
 body.geo #app #bMenu,body.geo #app .fab{border-radius:4px;background:#D52B1E;color:#fff;border:0;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 body.geo #lhook{border-radius:0 4px 4px 0;background:#D52B1E;border-color:#D52B1E}
-body.geo #coordBox{position:absolute;z-index:4;right:12px;bottom:calc(var(--safeb) + var(--dockH) + 14px);background:rgba(255,255,255,.96);border:1.5px solid #15110e;border-radius:4px;padding:6px 10px;font:600 12.5px var(--font);color:#15110e;line-height:1.35;pointer-events:none}
+body.geo #coordBox{position:absolute;z-index:4;right:0;bottom:0;border-radius:4px 0 0 0;border-right:0;border-bottom:0;background:rgba(255,255,255,.96);border:1.5px solid #15110e;border-radius:4px;padding:6px 10px;font:600 12.5px var(--font);color:#15110e;line-height:1.35;pointer-events:none}
 body.geo #coordBox[hidden]{display:none}
+body.d-phone.geo #coordBox{bottom:calc(var(--safeb) + var(--dockH) + 6px);right:6px;border:1.5px solid #15110e;border-radius:4px}
 body:has(#quiz:not([hidden])) .gsearch,body:has(#quiz:not([hidden])) #coordBox{display:none!important}
 </style></head>
 <body>
