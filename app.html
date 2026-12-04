@@ -1638,12 +1638,12 @@ function draw(){
   if(S.pm&&S.pmAR&&S.pmF)pmDrawAR(ctx,H,W,Hh,k);
   const line=(list,cw,col,dash)=>{
     ctx.beginPath();for(const c of list){if(c.b&&!visible(c.b,H,W,Hh))continue;if(c.b&&cw<1.5&&Math.max(c.b[2]-c.b[0],c.b[3]-c.b[1])*sc<5)continue;polyPath(ctx,c.r,H)}
-    ctx.setLineDash(dash||[]);ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=(cw+0.5)*k;ctx.stroke();
+    ctx.setLineDash(dash||[]);ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=(cw+0.7)*k;ctx.stroke();
     ctx.strokeStyle=col;ctx.lineWidth=cw*k;ctx.stroke();ctx.setLineDash([]);
   };
   if(L.com)line(DB.com,0.5,'rgba(255,255,255,.9)');
   if(L.dist)line(DB.dist,0.7,'#F2B705');
-  if(L.cant)line(DB.cant,1,'#D52B1E');
+  if(L.cant)line(DB.cant,1.2,'#FF3B2F');
   if(L.naz)line([DB.nat],3.2,'#FFFFFF');
   if(S.sel){ctx.beginPath();polyPath(ctx,S.sel.r,H);ctx.fillStyle='rgba(213,43,30,.28)';ctx.fill('evenodd');ctx.strokeStyle='#D52B1E';ctx.lineWidth=3.2*k;ctx.stroke()}
   if(L.nomi||L.ncant||L.ncity){
