@@ -218,6 +218,7 @@ function draw(){
   clipped=doClip();
   if(L.pop)popFill(ctx,H,W,Hh,k);
   if(S.mod==='competenze')compFill(ctx,H,W,Hh,k);
+  if(S.sat&&SAT.layer==='polit')politFill(ctx,H);
   if(L.reg)regFill(ctx,H,W,Hh,k);
   if(S.pm&&S.pmAR&&S.pmF)pmDrawAR(ctx,H,W,Hh,k);
   const line=(list,cw,col,dash)=>{
@@ -228,7 +229,7 @@ function draw(){
   if(L.com)line(DB.com,0.5,'rgba(255,255,255,.9)');
   if(L.dist)line(DB.dist,0.7,'#F2B705');
   if(L.cant)line(DB.cant,1.2,'#FF3B2F');
-  if(L.naz)line([DB.nat],3.2,'#FFFFFF');
+  if(L.naz)line([DB.nat],3.4,'#E10600');
   if(S.sel){ctx.beginPath();polyPath(ctx,S.sel.r,H);ctx.fillStyle='rgba(213,43,30,.28)';ctx.fill('evenodd');ctx.strokeStyle='#D52B1E';ctx.lineWidth=3.2*k;ctx.stroke()}
   if(L.nomi||L.ncant||L.ncity){
     if(clipped){ctx.restore();clipped=false}
@@ -280,7 +281,7 @@ function enterLocked(res,frame){
 
 /* ---------- mappa satellitare swisstopo (senza carta fisica) ---------- */
 const SAT={tiles:new Map(),seq:0,fails:0,loaded:0,raf:0,layer:'sat',url:(z,x,y)=>'https://wmts.geo.admin.ch/1.0.0/'+({sat:'ch.swisstopo.swissimage',grau:'ch.swisstopo.pixelkarte-grau',farbe:'ch.swisstopo.pixelkarte-farbe'}[SAT.layer]||'ch.swisstopo.swissimage')+'/default/current/3857/'+z+'/'+x+'/'+y+'.jpeg'};
-const BASES=[['sat','Satellite'],['grau','Mappa grigia'],['farbe','Mappa a colori'],['none','Nessuna (sfondo chiaro)']];
+const BASES=[['sat','Satellite'],['grau','Mappa grigia'],['farbe','Mappa a colori'],['polit','Mappa politica (cantoni colorati)'],['none','Nessuna (sfondo chiaro)']];
 function lv95ToWgs(E,N){const y=(E-2600000)/1e6,x=(N-1200000)/1e6;
   const lo=2.6779094+4.728982*y+0.791484*y*x+0.1306*y*x*x-0.0436*y*y*y,la=16.9023892+3.238272*x-0.270978*y*y-0.002528*x*x-0.0447*y*y*x-0.0140*x*x*x;
   return[lo*100/36,la*100/36]}
@@ -322,7 +323,7 @@ function satPatch(ctx,img,iz,ix,iy,z,x,y,P){
   ctx.setTransform(1,0,0,1,0,0)}
 function satRender(){const s=S.sat;if(!s)return;s.raf=0;
   const f=satFrame(),par=$('view').parentElement,r=f.width/par.clientWidth,sc=s.k*r,W=f.width,Hh=f.height,ctx=f.getContext('2d');
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=SAT.layer==='none'?'#e8ebe6':'#1c2a25';ctx.fillRect(0,0,W,Hh);
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=(SAT.layer==='none'||SAT.layer==='polit')?'#e8ebe6':'#1c2a25';ctx.fillRect(0,0,W,Hh);
   const H=[sc,0,W/2-sc*s.cx,0,sc,Hh/2-sc*s.cy,0,0,1];setH(H);
   const mpp=KM*1000/sc;let z=Math.ceil(Math.log2(107000/(mpp*1.3)));z=Math.max(6,Math.min(18,z));
   const rng=zz=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const dd=applyH(S.Hi,W*i/10,Hh*j/10),t=dataToTile(dd[0],dd[1],zz);a=Math.min(a,t[0]);b=Math.min(b,t[1]);c=Math.max(c,t[0]);d=Math.max(d,t[1])}
@@ -330,7 +331,7 @@ function satRender(){const s=S.sat;if(!s)return;s.raf=0;
   let R=rng(z);while((R[2]-R[0]+1)*(R[3]-R[1]+1)>140&&z>6){z--;R=rng(z)}
   const P=(zz)=>(tx,ty)=>{const d=tileToData(zz,tx,ty);return[sc*(d[0]-s.cx)+W/2,sc*(d[1]-s.cy)+Hh/2]};
   const Pz=P(z);
-  if(SAT.layer!=='none')for(let y=R[1];y<=R[3];y++)for(let x=R[0];x<=R[2];x++){
+  if(SAT.layer!=='none'&&SAT.layer!=='polit')for(let y=R[1];y<=R[3];y++)for(let x=R[0];x<=R[2];x++){
     const t=satTile(z,x,y);
     if(t.ok){satPatch(ctx,t.im,z,x,y,z,x,y,Pz);continue}
     for(let up=1;up<=4&&z-up>=0;up++){const pz=z-up,px=x>>up,py=y>>up,k=SAT.layer+'/'+pz+'/'+px+'/'+py,pt=SAT.tiles.get(k);
@@ -713,6 +714,14 @@ function drawPois(ctx,H,W,Hh,k,L){
     if((p.t==='v'||p.t==='p')&&p.e)drawTag(ctx,x,y+11*k,p.e+' m',k,'rgba(255,255,255,.85)',dxl,9)
   }
 }
+let POLIT=null;
+function politColors(){if(POLIT)return POLIT;const pal=['#f4d9a8','#cfe3b4','#bfdcea','#ecc3cf','#d9cdea','#f2e6a0'],n=DB.cant.length,vk=new Map();
+  DB.cant.forEach((c,i)=>{for(const r of c.r)for(let j=0;j<r.length;j+=2){const key=Math.round(r[j]/2)+','+Math.round(r[j+1]/2);let a=vk.get(key);if(!a)vk.set(key,a=new Set());a.add(i)}});
+  const adj=Array.from({length:n},()=>new Map());for(const a of vk.values()){if(a.size<2)continue;for(const i of a)for(const j of a)if(i!==j)adj[i].set(j,(adj[i].get(j)||0)+1)}
+  const col=Array(n).fill(-1),ord=[...Array(n).keys()].sort((a,b)=>adj[b].size-adj[a].size);
+  for(const i of ord){const used=new Set();for(const [j,w] of adj[i])if(w>=2&&col[j]>=0)used.add(col[j]);let c=0;while(used.has(c))c++;col[i]=c%pal.length}
+  return POLIT=col.map(c=>pal[c])}
+function politFill(ctx,H){const cl=politColors();DB.cant.forEach((c,i)=>{ctx.beginPath();polyPath(ctx,c.r,H);ctx.fillStyle=cl[i];ctx.fill('evenodd')})}
 function fillRings(ctx,rs,H,col,line){ctx.beginPath();polyPath(ctx,rs,H);ctx.fillStyle=col;ctx.fill('evenodd');if(line){ctx.strokeStyle=line.c;ctx.lineWidth=line.w;ctx.stroke()}}
 function drawModule(ctx,H,W,Hh,k){
   if(S.qz&&S.qz.game)for(const g of S.qz.green.concat(S.qz.missed||[])){fillRings(ctx,DB.cant[g.k-1].r,H,g.col,{c:'rgba(0,0,0,.7)',w:1.9*k});fillRings(ctx,DB.cant[g.k-1].r,H,'rgba(0,0,0,0)',{c:'#FF3B2F',w:1.2*k})}

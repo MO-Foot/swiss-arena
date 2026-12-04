@@ -355,6 +355,7 @@ body.geo:not(.d-phone.port) #chipsWrap .chip.g-b::after{display:none}
 body.geo #chipsWrap .chip.g-b .th{flex:none;width:84px;height:58px;background:#cfd8d3 center/cover no-repeat;border-right:1px solid #ccc}
 body.geo:not(.d-phone.port) #chipsWrap .chip.g-b .th{flex:none;width:84px;height:58px;background:#cfd8d3 center/cover no-repeat;border-right:1px solid #ccc}
 body.geo #chipsWrap .chip.g-b[data-b=none] .th{background:#e8ebe6}
+body.geo #chipsWrap .chip.g-b[data-b=polit] .th{background:linear-gradient(135deg,#f4d9a8 0 25%,#cfe3b4 25% 50%,#bfdcea 50% 75%,#ecc3cf 75%)}
 body.geo:not(.d-phone.port) #chipsWrap .chip.g-b[data-b=none] .th{background:#e8ebe6}
 body.geo #chipsWrap .chip.g-b[aria-pressed=true]{background:#e3ecf3;outline:2px solid #D52B1E;outline-offset:-2px;font-weight:700}
 body.geo:not(.d-phone.port) #chipsWrap .chip.g-b[aria-pressed=true]{background:#e3ecf3;outline:2px solid #D52B1E;outline-offset:-2px;font-weight:700}
