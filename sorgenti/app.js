@@ -1642,7 +1642,7 @@ function applyDev(){
 /* barra moduli apribile */
 function setBar(off){document.body.classList.toggle('barOff',off);const t=$('barTog');t.textContent=off?'Moduli ▴':'▾';t.setAttribute('aria-label',off?'Mostra la barra dei moduli':'Nascondi la barra dei moduli');lsSet('swissarena.baroff',off?'1':'0')}
 $('barTog').addEventListener('click',()=>setBar(!document.body.classList.contains('barOff')));
-if(lsGet('swissarena.baroff')==='1'||false)setBar(true);else setBar(false);
+setBar(false);
 /* risposta del quiz sulla carta */
 function syncToast(){
   const z=S.qz,qz=$('quiz'),t=$('qToast'),fb=$('qFb'),n=$('qNext');

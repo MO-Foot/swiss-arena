@@ -282,7 +282,7 @@ body.d-phone.port{--lcw:min(164px,calc(100vw - 16px))}
 #lhook{position:absolute;z-index:8;left:0;top:calc(var(--safet) + var(--ltop));width:26px;height:46px;padding:0;border:2px solid #fff;border-left:0;border-radius:0 12px 12px 0;background:rgba(34,42,46,.92);color:#fff;font:700 20px var(--font);box-shadow:0 1px 5px rgba(0,0,0,.5);cursor:pointer;display:flex;align-items:center;justify-content:center}
 #lhook[hidden]{display:none}
 body:not(.lhide) #lhook{left:calc(var(--lx) + var(--lcw))}
-body.lhide #bMenu,body.lhide #menu,body.lhide #chipsWrap{display:none!important}
+body.lhide #chipsWrap{display:none!important}
 body.lhide:not(.d-phone.port) #leftcol{display:none}
 /* zoom: nell'angolo in alto a destra */
 #app #zoomCtl{top:calc(var(--safet) + 10px)!important;right:8px!important}
@@ -307,6 +307,17 @@ body.d-phone:not(.port) #leftcol{top:calc(var(--safet) + 52px)}
 #chips.gc-b .g-b,#chips.gc-c .g-c,#chips.gc-n .g-n,#chips.gc-e .g-e{display:none!important}
 body.gioco #chipsWrap{display:none!important}
 body:not(.sat) #chips .g-b,body:not(.sat) #chips .lg[data-g=b]{display:none}
+/* Menu in alto a destra, a sinistra dei pulsanti zoom; colonna sinistra sale in alto */
+.top{justify-content:flex-end}
+.top #bMenu{order:99}
+#app #bMenu{width:auto;min-width:96px}
+#app #menu{left:auto!important;right:64px!important;top:calc(var(--safet) + 62px)!important}
+body.d-phone #app #menu{right:56px!important;top:calc(var(--safet) + 52px)!important}
+body{--ltop:12px}body.d-phone{--ltop:8px}
+body:not(.d-phone.port) #leftcol{top:calc(var(--safet) + 10px)}
+body.d-phone:not(.port) #leftcol{top:calc(var(--safet) + 8px)}
+.d-phone.port #chipsWrap{top:calc(var(--safet) + 8px)!important}
+#app .hint,.d-phone #app .hint,.d-tab #app .hint{left:50%;transform:translateX(-50%);top:calc(var(--safet) + 10px);max-width:calc(100% - 420px)}
 </style></head>
 <body>
 <div id="app">
@@ -3065,7 +3076,7 @@ function applyDev(){
 /* barra moduli apribile */
 function setBar(off){document.body.classList.toggle('barOff',off);const t=$('barTog');t.textContent=off?'Moduli ▴':'▾';t.setAttribute('aria-label',off?'Mostra la barra dei moduli':'Nascondi la barra dei moduli');lsSet('swissarena.baroff',off?'1':'0')}
 $('barTog').addEventListener('click',()=>setBar(!document.body.classList.contains('barOff')));
-if(lsGet('swissarena.baroff')==='1'||false)setBar(true);else setBar(false);
+setBar(false);
 /* risposta del quiz sulla carta */
 function syncToast(){
   const z=S.qz,qz=$('quiz'),t=$('qToast'),fb=$('qFb'),n=$('qNext');
