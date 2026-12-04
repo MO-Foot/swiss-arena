@@ -2064,8 +2064,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 
 /* disegno specifico dei moduli */
 function proj(H,x,y){const w=wOf(H,x,y);if((WEPS>0?1:-1)*w<Math.abs(WEPS))return null;const q=applyH(H,x,y);return isFinite(q[0])?q:null}
-function drawTag(ctx,x,y,text,k,col,dx){
-  ctx.font=`700 ${11.5*k}px Signika,sans-serif`;ctx.textAlign=dx?'left':'center';ctx.textBaseline='middle';
+function drawTag(ctx,x,y,text,k,col,dx,fs){
+  ctx.font=`700 ${(fs||11.5)*k}px Signika,sans-serif`;ctx.textAlign=dx?'left':'center';ctx.textBaseline='middle';
   ctx.lineWidth=3*k;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(text,x+(dx||0),y);ctx.fillStyle=col||'#fff';ctx.fillText(text,x+(dx||0),y);
 }
 function lakeLabelPos(l){if(l.lp)return l.lp;let best=null,bd=1e9;const cx=(l.b[0]+l.b[2])/2,cy=(l.b[1]+l.b[3])/2;for(const r of l.r)for(let i=0;i<r.length;i+=2){const d=Math.hypot(r[i]-cx,r[i+1]-cy);if(d<bd){bd=d;best=[r[i],r[i+1]]}}return l.lp=best}
@@ -2093,18 +2093,31 @@ function drawLakes(ctx,H,W,Hh,k,L){
 }
 /* punti dei luoghi (città, cime, passi, laghi) come livelli */
 function drawPois(ctx,H,W,Hh,k,L){
-  const list=DB.poi.filter(p=>p.t==='c'?L.citta:p.t==='v'?L.cime:p.t==='p'?L.passi:0);
+  const rk=p=>p.n==='Berna'?0:p.cap?1:p.t==='v'?2+(5000-(p.e||0))/5000:p.t==='p'?3:4;
+  const list=DB.poi.filter(p=>p.t==='c'?L.citta:p.t==='v'?L.cime:p.t==='p'?L.passi:0).sort((a,b)=>rk(a)-rk(b));
   if(!list.length)return;
   const placed=[];ctx.font=`600 ${11*k}px Signika,sans-serif`;
   for(const p of list){
     let mx,my,name=p.n;if(p.t==='l'){const l=DB.lake[p.li];if(!visible(l.b,H,W,Hh))continue;[mx,my]=lakeLabelPos(l)}else{mx=p.x;my=p.y}
     const q=proj(H,mx,my);if(!q||q[0]<0||q[1]<0||q[0]>W||q[1]>Hh)continue;
     const short=name.replace(/\s*\(.*\)/,'');const tw=ctx.measureText(short).width;
-    const r=[q[0]-5*k,q[1]-9*k,q[0]+tw+14*k,q[1]+9*k];let hit=false;for(const o of placed){if(r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]){hit=true;break}}
+    const r=[q[0]-5*k,q[1]-9*k,q[0]+tw+14*k,q[1]+((p.t==='v'||p.t==='p')&&p.e?21:9)*k];let hit=false;for(const o of placed){if(r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]){hit=true;break}}
     if(hit)continue;placed.push(r);
-    ctx.fillStyle=p.t==='v'?'#fff':p.t==='p'?'#E0A21B':p.t==='l'?'#0A7FC2':'#D52B1E';ctx.strokeStyle='#000';ctx.lineWidth=2*k;ctx.beginPath();
-    if(p.t==='v'){ctx.moveTo(q[0],q[1]-6*k);ctx.lineTo(q[0]+6*k,q[1]+5*k);ctx.lineTo(q[0]-6*k,q[1]+5*k);ctx.closePath()}else ctx.arc(q[0],q[1],5*k,0,7);
-    ctx.fill();ctx.stroke();drawTag(ctx,q[0],q[1],short,k,'#fff',9*k);
+    const x=q[0],y=q[1],ink='#15110e';ctx.lineJoin='round';ctx.lineWidth=1.8*k;ctx.strokeStyle='#fff';
+    let fs=11.5,col='#fff',dxl=9*k;
+    if(p.t==='c'){
+      if(p.n==='Berna'){ /* città federale: stella */
+        ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=(i%2?3.6:8)*k;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath();ctx.fillStyle=ink;ctx.stroke();ctx.fill();fs=13;dxl=11*k}
+      else if(p.cap){ /* capoluogo cantonale: cerchio con punto */
+        ctx.beginPath();ctx.arc(x,y,5.6*k,0,7);ctx.fillStyle='#fff';ctx.strokeStyle=ink;ctx.lineWidth=2*k;ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.arc(x,y,2.4*k,0,7);ctx.fillStyle=ink;ctx.fill();fs=12.5;dxl=9.5*k}
+      else{ctx.beginPath();ctx.arc(x,y,3.6*k,0,7);ctx.fillStyle='#fff';ctx.strokeStyle=ink;ctx.lineWidth=1.6*k;ctx.fill();ctx.stroke();fs=10.5;dxl=7*k;col='#f3f3f3'}
+    }else if(p.t==='v'){ /* vetta: triangolo pieno */
+      ctx.beginPath();ctx.moveTo(x,y-7.5*k);ctx.lineTo(x+6.5*k,y+5*k);ctx.lineTo(x-6.5*k,y+5*k);ctx.closePath();ctx.fillStyle='#7a4a1e';ctx.stroke();ctx.fill();dxl=9.5*k;col='#fff'}
+    else{ /* passo: due triangoli opposti (sella) */
+      ctx.beginPath();ctx.moveTo(x-7*k,y-5*k);ctx.lineTo(x,y);ctx.lineTo(x-7*k,y+5*k);ctx.closePath();ctx.moveTo(x+7*k,y-5*k);ctx.lineTo(x,y);ctx.lineTo(x+7*k,y+5*k);ctx.closePath();ctx.fillStyle='#E0A21B';ctx.stroke();ctx.fill();dxl=10*k;col='#FFD27A'}
+    drawTag(ctx,x,y,short,k,col,dxl,fs);
+    if((p.t==='v'||p.t==='p')&&p.e)drawTag(ctx,x,y+11*k,p.e+' m',k,'rgba(255,255,255,.85)',dxl,9)
   }
 }
 function fillRings(ctx,rs,H,col,line){ctx.beginPath();polyPath(ctx,rs,H);ctx.fillStyle=col;ctx.fill('evenodd');if(line){ctx.strokeStyle=line.c;ctx.lineWidth=line.w;ctx.stroke()}}
