@@ -298,5 +298,6 @@ body.d-phone:not(.port) #leftcol{top:calc(var(--safet) + 52px)}
 #chips .lg:first-child{margin-top:0}
 #chipsWrap .chips{max-height:min(48vh,420px);overflow-y:auto;overflow-x:hidden;padding-right:2px;-webkit-overflow-scrolling:touch}
 #chips .lg .ar{display:inline-block;width:12px}#chips .lg .cnt{font-style:normal;margin-left:auto;background:var(--ink);color:var(--paper);border-radius:9px;padding:0 6px;font-size:10px}#chips .lg .cnt:empty{display:none}
-#chips.gc-c .g-c,#chips.gc-n .g-n,#chips.gc-e .g-e{display:none!important}
+#chips.gc-b .g-b,#chips.gc-c .g-c,#chips.gc-n .g-n,#chips.gc-e .g-e{display:none!important}
 body.gioco #chipsWrap{display:none!important}
+body:not(.sat) #chips .g-b,body:not(.sat) #chips .lg[data-g=b]{display:none}

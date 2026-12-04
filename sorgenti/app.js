@@ -397,7 +397,7 @@ function chipCounts(){for(const h of $('chips').querySelectorAll('.lg')){const g
 $('chips').querySelectorAll('.lg').forEach(h=>h.addEventListener('click',()=>{const g=h.dataset.g;const c=$('chips').classList.toggle('gc-'+g);h.setAttribute('aria-expanded',!c);h.querySelector('.ar').textContent=c?'▸':'▾';chipCounts()}));
 ['n','e'].forEach(g=>{$('chips').classList.add('gc-'+g);const h=$('chips').querySelector('.lg[data-g="'+g+'"]');h.setAttribute('aria-expanded','false');h.querySelector('.ar').textContent='▸'});
 $('lvlTog').addEventListener('click',()=>{const f=$('chipsWrap').classList.toggle('folded');$('lvlTog').textContent=f?'▴':'▾';$('lvlTog').setAttribute('aria-label',f?'Apri i livelli':'Chiudi i livelli')});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;const l=b.dataset.l;S.layers[l]=S.layers[l]?0:1;b.setAttribute('aria-pressed',!!S.layers[l]);draw()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;if(b.dataset.b){SAT.layer=b.dataset.b;syncBase();satSchedule();return}const l=b.dataset.l;S.layers[l]=S.layers[l]?0:1;b.setAttribute('aria-pressed',!!S.layers[l]);draw()});
 
 async function analyze(canvas){
   if(S.busy)return;S.busy=true;setState('Analizzo…');msg('Analizzo la foto','Cerco il punto della carta, ci vogliono alcuni secondi.');$('bGo').disabled=true;
@@ -609,7 +609,7 @@ function cityList(){if(CITIES&&CITIES_ID===S.mapId)return CITIES;const set=new S
   CITIES=[...set].sort((a,b)=>(b.h||0)-(a.h||0));CITIES_ID=S.mapId;return CITIES}
 const QZOFF=['strade','nomi','ncant','ncity','nfiumi','nlaghi','laghi','cime','passi','citta','pop','reg'];
 function eff(){const L=Object.assign({},S.layers);if(S.qz&&!S.qz.over){for(const l of QZOFF)L[l]=0;if(S.qz.game)for(const l of ['com','dist','fiumi','naz'])L[l]=0}return L}
-function syncChips(){chipCounts();const qz=!!(S.qz&&!S.qz.over);[...$('chips').children].forEach(b=>{const l=b.dataset.l;if(!l)return;b.setAttribute('aria-pressed',!!S.layers[l]);const nm=QZOFF.includes(l);b.disabled=qz&&nm;b.title=qz&&nm?'Spenti durante il quiz':''})}
+function syncChips(){chipCounts();if(typeof syncBase==='function')syncBase();const qz=!!(S.qz&&!S.qz.over);[...$('chips').children].forEach(b=>{const l=b.dataset.l;if(!l)return;b.setAttribute('aria-pressed',!!S.layers[l]);const nm=QZOFF.includes(l);b.disabled=qz&&nm;b.title=qz&&nm?'Spenti durante il quiz':''})}
 function applyLayers(o){for(const l in o)S.layers[l]=o[l]?1:0;syncChips()}
 const LAY0={naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,laghi:0,cime:0,passi:0,citta:0,pop:0};
 const LAYPRE={cantoni:LAY0,fiumi:Object.assign({},LAY0,{fiumi:1,nfiumi:1}),regioni:Object.assign({},LAY0,{reg:1}),popolazione:LAY0};LAYPRE.luoghi=LAY0;
@@ -835,8 +835,9 @@ function gameAsk(){
   $('gGo').onclick=go;$('gName').onkeydown=e=>{if(e.key==='Enter')go()};
   setTimeout(()=>$('gName').focus(),50);draw();
 }
+function syncBase(){document.querySelectorAll('#chips [data-b]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===SAT.layer));if($('qBase'))$('qBase').textContent=baseLbl()}
 function baseLbl(){return 'Fondocarta: '+BASES.find(b=>b[0]===SAT.layer)[1]}
-$('qBase').addEventListener('click',()=>{const i=BASES.findIndex(b=>b[0]===SAT.layer);SAT.layer=BASES[(i+1)%BASES.length][0];$('qBase').textContent=baseLbl();satSchedule()});
+$('qBase').addEventListener('click',()=>{const i=BASES.findIndex(b=>b[0]===SAT.layer);SAT.layer=BASES[(i+1)%BASES.length][0];syncBase();satSchedule()});
 function gameTimer(){clearInterval(_gT);const z=S.qz;const tick=()=>{if(!S.qz||S.qz!==z||z.over){clearInterval(_gT);return}$('qScore').textContent='Punti: '+z.pts+' · '+fmtT(gEl(z))};tick();_gT=setInterval(tick,500)}
 function gameTap(m,z,q){
   const it=q.it,c=findCant(m[0],m[1]),kk=c?DB.cant.indexOf(c)+1:0;
