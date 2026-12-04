@@ -800,7 +800,7 @@ function gameTap(m,z,q){
     const pt=Math.max(1,3-z.tries);z.pts+=pt;z.score++;z.green.push({k:it.k,col:pt===3?'rgba(47,125,50,.5)':pt===2?'rgba(140,170,40,.5)':'rgba(224,162,27,.5)'});
     z.answered=true;gPause(z);fb.className='fb ok';fb.textContent='Giusto! +'+pt+(pt===1?' punto':' punti');S.marks=[];S.hl=null;
     $('qNext').hidden=true;draw();
-    setTimeout(()=>{if(S.qz!==z||z.over)return;z.i++;if(z.i>=z.qs.length)showResult();else showQ()},900);return;
+    setTimeout(()=>{if(S.qz!==z||z.over)return;z.i++;if(z.i>=z.qs.length)showResult();else showQ()},350);return;
   }
   z.tries++;
   if(z.tries>=3){
