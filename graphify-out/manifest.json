@@ -1,8 +1,8 @@
 {
   "sorgenti/app.js": {
-    "mtime": 1796650613.3909092,
-    "seen": 1796650616.122791,
-    "ast_hash": "4dbcbecab171e0f9608b69f01dc17327",
+    "mtime": 1796651669.2461092,
+    "seen": 1796651670.9158838,
+    "ast_hash": "c44df7b7aeab33c63331154bb8d0a5b8",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -24,14 +24,14 @@
     "semantic_hash": ""
   },
   "sorgenti/markup.html": {
-    "mtime": 1796650613.4796505,
-    "seen": 1796650616.1227956,
-    "ast_hash": "fb41378cbe8dc205db001b96f9ea463a",
+    "mtime": 1796651669.3691812,
+    "seen": 1796651670.9158862,
+    "ast_hash": "7a1c8213c6e3aa139689bbfb1dd44944",
     "semantic_hash": ""
   },
   "sorgenti/app.css": {
-    "mtime": 1796650613.3775837,
-    "seen": 1796650616.1227882,
+    "mtime": 1796651669.2143996,
+    "seen": 1796651670.9158823,
     "ast_hash": "4c07368a0f832bf93b986eec489a83f8",
     "semantic_hash": ""
   },
@@ -57,6 +57,96 @@
     "mtime": 1796650376.7508125,
     "seen": 1796650616.1227717,
     "ast_hash": "ab45d4ad113d853fe96bf0203b2971f8",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/allinea.json": {
+    "mtime": 1796651459.8753517,
+    "seen": 1796651670.9158747,
+    "ast_hash": "ff6e4c5f5e769247e39f3e85375cf0b7",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/allinea.py": {
+    "mtime": 1796651448.9061918,
+    "seen": 1796651670.9158773,
+    "ast_hash": "d50a0a3620a1ae473e4bbb0075253009",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/genera_zone.py": {
+    "mtime": 1796651596.2782989,
+    "seen": 1796651670.9158788,
+    "ast_hash": "16b3963672e37680f76f2b155212be56",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/segmenta.py": {
+    "mtime": 1796651595.7536144,
+    "seen": 1796651670.9158797,
+    "ast_hash": "c6b1f57970f02323413afc2dee4f17c9",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/semi.py": {
+    "mtime": 1796651595.7530954,
+    "seen": 1796651670.9158807,
+    "ast_hash": "1379d5919b2817c31f1bbb5b963d3b7c",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/allinea.png": {
+    "mtime": 1796651459.9051688,
+    "seen": 1796651670.915887,
+    "ast_hash": "867d297065b379c5e857cf0573c67e21",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/c1.png": {
+    "mtime": 1796651487.1211705,
+    "seen": 1796651670.915888,
+    "ast_hash": "7469d0b462c6ed4334fa36f053748861",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/c2.png": {
+    "mtime": 1796651487.1331704,
+    "seen": 1796651670.9158893,
+    "ast_hash": "e1200ac3e6c5b6b25972eac5a4b4fd56",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/c3.png": {
+    "mtime": 1796651510.4491718,
+    "seen": 1796651670.9158902,
+    "ast_hash": "4718eaecda3be2049ee84b2e31312195",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/carta_zone.png": {
+    "mtime": 1796651448.904534,
+    "seen": 1796651670.915891,
+    "ast_hash": "a4694b7078780dc056c4f3f4ef2e3e21",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/ov1.png": {
+    "mtime": 1796651544.989174,
+    "seen": 1796651670.915892,
+    "ast_hash": "9827811b35c8c382bab1d86243c72792",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/ov_all.png": {
+    "mtime": 1796651555.1931744,
+    "seen": 1796651670.915893,
+    "ast_hash": "61e4f35ef46069224dbb295c582a0baf",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/sil.png": {
+    "mtime": 1796651449.4320238,
+    "seen": 1796651670.9158943,
+    "ast_hash": "183f4b0eef0e8ea71409a4f20feecda3",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/ws.png": {
+    "mtime": 1796651596.2178996,
+    "seen": 1796651670.9158952,
+    "ast_hash": "1025082f78ea61cc74136c42e61b3e29",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/zone/zone_dati.png": {
+    "mtime": 1796651609.7691777,
+    "seen": 1796651670.9158964,
+    "ast_hash": "ab64648d242d14805a0bae7acda1eb5f",
     "semantic_hash": ""
   }
 }
