@@ -330,6 +330,7 @@ body.geo #coordBox[hidden]{display:none}
 body.d-phone.geo #coordBox{bottom:calc(var(--safeb) + var(--dockH) + 6px);right:6px;border:1.5px solid #15110e;border-radius:4px}
 /* livelli come elenco con occhio (stile geoportale) */
 body.geo #chipsWrap .chips{gap:0}
+body.geo #chipsWrap.folded .chips,body.geo:not(.d-phone.port) #chipsWrap.folded .chips{display:none}
 body.geo:not(.d-phone.port) #chipsWrap .chips{display:flex;flex-direction:column;gap:0}
 body.geo #chipsWrap .chip::before{display:none}
 body.geo #chipsWrap .chip{width:100%;height:42px;border-radius:0;border:0;border-bottom:1px solid #e4e4e4;background:transparent;text-align:left;padding:0 44px 0 6px;font-size:15px;font-weight:500;color:#15110e;position:relative}
