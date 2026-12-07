@@ -10,7 +10,7 @@
   <div class="top">
     <div class="state" id="state"><i></i><span id="stateTx">Carico…</span></div><span id="sub"></span>
     <div class="sp"></div>
-    <div class="gsearch" id="gSearch"><input id="gsIn" type="search" placeholder="Cerca un luogo…" autocomplete="off" spellcheck="false" aria-label="Cerca un luogo"><div id="gsList" hidden></div></div>
+    <div class="gsearch" id="gSearch"><input id="gsIn" type="search" name="ricerca-luogo" data-lpignore="true" placeholder="Cerca un luogo…" autocomplete="off" spellcheck="false" aria-label="Cerca un luogo"><div id="gsList" hidden></div></div>
     <span class="tbadge" id="roleBadge" hidden>Docente</span>
     <button class="fab" id="bRe" type="button" hidden>Riallinea</button>
     <button class="fab" id="bMenu" type="button" aria-pressed="false">Menu</button>
@@ -138,7 +138,7 @@
     <div class="chips" id="ansChips" hidden></div>
     <div id="tSect"><h3>Docente</h3>
       <button class="btn" id="tOpen" type="button" style="margin-top:8px">Modalità docente</button>
-      <div id="tPin" hidden style="margin-top:8px"><div class="lbl" id="tPinLbl"></div><div class="ans"><input id="tPinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN"><button class="btn pri" id="tPinOk" type="button" style="flex:none;width:90px">OK</button></div><div class="note" id="tPinMsg"></div></div>
+      <div id="tPin" hidden style="margin-top:8px"><div class="lbl" id="tPinLbl"></div><div class="ans"><input id="tPinIn" type="text" style="-webkit-text-security:disc" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN"><button class="btn pri" id="tPinOk" type="button" style="flex:none;width:90px">OK</button></div><div class="note" id="tPinMsg"></div></div>
       <div id="tPanel" hidden style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
         <div class="lbl">Moduli visibili agli allievi</div><div class="tgrp" id="tMods"></div>
         <div class="lbl">Attività</div><div class="tgrp" id="tActs"></div>
