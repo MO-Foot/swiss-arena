@@ -3,15 +3,15 @@ const REF_B64="<<immagine/dati base64, 1920017 caratteri>>";
 const CFG={nRef:40000,nPhoto:6000,maxDim:700};
 const REF_TI="<<immagine/dati base64, 1920229 caratteri>>";
 const MAPS={
- arena:{id:'arena',name:'Swiss Arena',sub:'Il grande tappeto della Svizzera',b64:REF_B64,n:CFG.nRef,A:null,mods:['esplora','cantoni','luoghi','popolazione','competenze','regioni','fiumi'],intro:'Appoggia il tablet sopra il tappeto e inquadra la carta: si aggancia da solo.',km:100},
- ticino:{id:'ticino',name:'Carta scolastica Ticino',sub:'Cantone Ticino, 1:150 000',b64:REF_TI,n:TIMETA.n,A:TIMETA.A,clipRef:TIMETA.clip,mods:['esplora','luoghi','fiumi','popolazione','competenze'],compOff:['gr','rn','rnf','cant','pop','eco'],kd:'TI',recMs:1500,tilesOff:{popolazione:['mappa_c','classifica','piu','stima']},intro:'Appoggia la carta sul banco o sul pavimento e inquadrala dall\'alto: l\'app la riconosce da sola.',km:20},
- sat:{id:'sat',name:'Mappa satellitare',sub:'Senza carta fisica · serve internet',virtual:true,n:0,A:null,mods:['esplora','cantoni','luoghi','popolazione','competenze','regioni','fiumi'],intro:'Nessuna carta: usa la mappa satellitare di swisstopo.',km:100},
+ arena:{id:'arena',name:'Swiss Arena',sub:'Il grande tappeto della Svizzera',b64:REF_B64,n:CFG.nRef,A:null,mods:['esplora','cantoni','luoghi','popolazione','competenze','regioni','fiumi','tiregioni'],intro:'Appoggia il tablet sopra il tappeto e inquadra la carta: si aggancia da solo.',km:100},
+ ticino:{id:'ticino',name:'Carta scolastica Ticino',sub:'Cantone Ticino, 1:150 000',b64:REF_TI,n:TIMETA.n,A:TIMETA.A,clipRef:TIMETA.clip,mods:['esplora','luoghi','fiumi','popolazione','competenze','tiregioni'],compOff:['gr','rn','rnf','cant','pop','eco'],kd:'TI',recMs:1500,tilesOff:{popolazione:['mappa_c','classifica','piu','stima']},intro:'Appoggia la carta sul banco o sul pavimento e inquadrala dall\'alto: l\'app la riconosce da sola.',km:20},
+ sat:{id:'sat',name:'Mappa satellitare',sub:'Senza carta fisica · serve internet',virtual:true,n:0,A:null,mods:['esplora','cantoni','luoghi','popolazione','competenze','regioni','fiumi','tiregioni'],intro:'Nessuna carta: usa la mappa satellitare di swisstopo.',km:100},
  svizzera:{id:'svizzera',name:'Carta scolastica Svizzera',sub:'In preparazione',soon:true}
 };
 const KN={ZH:'Zurigo',BE:'Berna',LU:'Lucerna',UR:'Uri',SZ:'Svitto',OW:'Obvaldo',NW:'Nidvaldo',GL:'Glarona',ZG:'Zugo',FR:'Friburgo',SO:'Soletta',BS:'Basilea Città',BL:'Basilea Campagna',SH:'Sciaffusa',AR:'Appenzello Esterno',AI:'Appenzello Interno',SG:'San Gallo',GR:'Grigioni',AG:'Argovia',TG:'Turgovia',TI:'Ticino',VD:'Vaud',VS:'Vallese',NE:'Neuchâtel',GE:'Ginevra',JU:'Giura'};
 const GEO={cx:[1759.323222832368,895.8339284145278,0.016159342528644233],cy:[1252.2332498214953,0.0190945177211006,-897.0730979843017],E0:2660000,N0:1185000,div:100000};
 const $=id=>document.getElementById(id);
-const S={cv:null,ready:false,H:null,Hi:null,frame:null,sel:null,layers:{naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,ferr:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0},mod:'esplora',mode:'impara',cats:{c:1,v:0,p:0,l:0},ans:'scegli',qz:null,hl:null,marks:[],learnPois:null,stream:null,busy:false,live:false,raw:document.createElement('canvas'),prevGray:null,lastT:0,lastRec:0,facing:'environment',pinM:null,devId:null,devs:[]};
+const S={cv:null,ready:false,H:null,Hi:null,frame:null,sel:null,layers:{naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,ferr:0,tireg:0,tisub:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0},mod:'esplora',mode:'impara',cats:{c:1,v:0,p:0,l:0},ans:'scegli',qz:null,hl:null,marks:[],learnPois:null,stream:null,busy:false,live:false,raw:document.createElement('canvas'),prevGray:null,lastT:0,lastRec:0,facing:'environment',pinM:null,devId:null,devs:[]};
 
 /* ---------- dati ---------- */
 const DB=JSON.parse($('chdata').textContent);
@@ -220,6 +220,7 @@ function draw(){
   if(S.mod==='competenze')compFill(ctx,H,W,Hh,k);
   if(S.sat&&SAT.layer==='polit')politFill(ctx,H);
   if(L.reg)regFill(ctx,H,W,Hh,k);
+  tiFill(ctx,H,W,Hh,k,L);
   if(S.pm&&S.pmAR&&S.pmF)pmDrawAR(ctx,H,W,Hh,k);
   const line=(list,cw,col,dash)=>{
     ctx.beginPath();for(const c of list){if(c.b&&!visible(c.b,H,W,Hh))continue;if(c.b&&cw<1.5&&Math.max(c.b[2]-c.b[0],c.b[3]-c.b[1])*sc<5)continue;polyPath(ctx,c.r,H)}
@@ -256,7 +257,7 @@ function draw(){
   }
   if(!clipped)clipped=doClip();
   if(S.mod!=='esplora')drawModule(ctx,H,W,Hh,k);else fiDraw(ctx,H,W,Hh,k);
-  drawLakes(ctx,H,W,Hh,k,L);drawRoads(ctx,H,W,Hh,k,L);drawRail(ctx,H,W,Hh,k,L);drawPois(ctx,H,W,Hh,k,L);drawDams(ctx,H,W,Hh,k,L);drawMeas(ctx,H,k);popLabels(ctx,H,W,Hh,k);
+  drawLakes(ctx,H,W,Hh,k,L);drawRoads(ctx,H,W,Hh,k,L);drawRail(ctx,H,W,Hh,k,L);drawPois(ctx,H,W,Hh,k,L);drawDams(ctx,H,W,Hh,k,L);tiLabels(ctx,H,W,Hh,k,L);drawMeas(ctx,H,k);popLabels(ctx,H,W,Hh,k);
   drawSketch(ctx,H,k);
   if(S.pinM&&(WEPS>0?1:-1)*wOf(H,S.pinM[0],S.pinM[1])>Math.abs(WEPS)){const[x,y]=applyH(H,S.pinM[0],S.pinM[1]),r=9*k;ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3.6*k;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.6*k;ctx.stroke()}
   if(clipped)ctx.restore();
@@ -608,17 +609,18 @@ function cityList(){if(CITIES&&CITIES_ID===S.mapId)return CITIES;const set=new S
   for(const c of DB.com){const h=c.h||0;if(h>=25000||(kd&&DB.K[c.k]===kd&&h>=10000))set.add(c)}
   for(const p of DB.poiAll)if(p.cap){const c=findCom(p.x,p.y);if(c)set.add(c)}
   CITIES=[...set].sort((a,b)=>(b.h||0)-(a.h||0));CITIES_ID=S.mapId;return CITIES}
-const QZOFF=['dighe','strade','ferr','nomi','ncant','ncity','nfiumi','nlaghi','laghi','cime','passi','citta','pop','reg'];
+const QZOFF=['dighe','strade','ferr','nomi','ncant','ncity','nfiumi','nlaghi','laghi','cime','passi','citta','pop','reg','tireg','tisub'];
 function eff(){const L=Object.assign({},S.layers);if(S.qz&&!S.qz.over){for(const l of QZOFF)L[l]=0;if(S.qz.game)for(const l of ['com','dist','fiumi','naz'])L[l]=0}return L}
 function syncChips(){chipCounts();if(typeof syncBase==='function')syncBase();const qz=!!(S.qz&&!S.qz.over);[...$('chips').children].forEach(b=>{const l=b.dataset.l;if(!l)return;b.setAttribute('aria-pressed',!!S.layers[l]);const nm=QZOFF.includes(l);b.disabled=qz&&nm;b.title=qz&&nm?'Spenti durante il quiz':''})}
 function applyLayers(o){for(const l in o)S.layers[l]=o[l]?1:0;syncChips()}
-const LAY0={naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,ferr:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0};
-const LAYPRE={cantoni:LAY0,fiumi:Object.assign({},LAY0,{fiumi:1,nfiumi:1,laghi:1,nlaghi:1,dighe:1}),regioni:Object.assign({},LAY0,{reg:1}),popolazione:LAY0};LAYPRE.luoghi=LAY0;
+const LAY0={naz:0,cant:1,dist:0,com:0,reg:0,ncant:0,nomi:0,ncity:0,nfiumi:0,nlaghi:0,fiumi:0,strade:0,ferr:0,tireg:0,tisub:0,laghi:0,dighe:0,cime:0,passi:0,citta:0,pop:0};
+const LAYPRE={cantoni:LAY0,fiumi:Object.assign({},LAY0,{fiumi:1,nfiumi:1,laghi:1,nlaghi:1,dighe:1}),regioni:Object.assign({},LAY0,{reg:1}),popolazione:LAY0};LAYPRE.luoghi=LAY0;LAYPRE.tiregioni=Object.assign({},LAY0,{tireg:1});
 function lugLayers(){applyLayers({citta:S.cats.c,cime:S.cats.v,passi:S.cats.p,laghi:S.cats.l,nlaghi:S.cats.l})}
 function modLayers(m){const p=LAYPRE[m];if(!p)return;const o={};for(const l in p)o[l]=(T.lay[l]===0?0:p[l]);applyLayers(o)}
 
 /* elenchi di elementi */
 function itemsFor(){
+  if(S.mod==='tiregioni')return tiItems();
   if(S.mod==='regioni')return DB.reg.map((r,i)=>({t:'r',r:i,name:r.n,alias:regAlias(r.n)}));
   if(S.mod==='cantoni')return DB.K.map((a,k)=>k?{t:'k',k,name:cantName(k)}:null).filter(Boolean);
   const out=[];
@@ -741,11 +743,12 @@ function drawModule(ctx,H,W,Hh,k){
     if(hl.di!=null)fillRings(ctx,DB.dist[hl.di].r,H,hl.col,{c:hl.line||hl.col,w:3.6*k});
     if(hl.li!=null)fillRings(ctx,DB.lake[hl.li].r,H,hl.col,{c:hl.line||hl.col,w:3*k});
     if(hl.rg!=null)fillRings(ctx,DB.reg[hl.rg].r,H,hl.col,{c:hl.line||hl.col,w:3.6*k});
+    if(hl.tr)fillRings(ctx,hl.tr,H,hl.col,{c:hl.line||hl.col,w:3.6*k});
   }
   fiDraw(ctx,H,W,Hh,k);
   {const z=S.qz;let off=false;
     if(z&&!z.over&&!z.answered&&z.qs[z.i].mode!=='localizza'){const it=z.qs[z.i].it;let vis=false;
-      if(it.t==='k'){const qq=z.qs[z.i];vis=visible(DB.cant[it.k-1].b,H,W,Hh)||(qq.b?visible(DB.cant[qq.b-1].b,H,W,Hh):false)}else if(it.t==='l')vis=visible(it.lake.b,H,W,Hh);else if(it.t==='r'||it.t==='f'||it.t==='q')vis=true;
+      if(it.t==='k'){const qq=z.qs[z.i];vis=visible(DB.cant[it.k-1].b,H,W,Hh)||(qq.b?visible(DB.cant[qq.b-1].b,H,W,Hh):false)}else if(it.t==='l')vis=visible(it.lake.b,H,W,Hh);else if(it.t==='r'||it.t==='f'||it.t==='q'||it.t==='t')vis=true;
       else{const q=proj(H,it.x,it.y);vis=!!q&&q[0]>=0&&q[1]>=0&&q[0]<=W&&q[1]<=Hh}
       off=!vis}
     if($('qNote').hidden===off){$('qNote').textContent="Quello che cerchi è fuori dall'inquadratura: sposta il tablet.";$('qNote').hidden=!off}}
@@ -763,24 +766,24 @@ const MODES={cantoni:[['impara','Impara'],['localizza','Localizza'],['nomina','N
 const CATS=[['c','Città'],['v','Vette'],['p','Passi']];
 function chipHTML(list,sel,attr){return list.map(([v,t])=>`<button class="chip" type="button" data-${attr}="${v}" aria-pressed="${sel(v)}">${t}</button>`).join('')}
 function resetModState(){document.body.classList.remove('gioco');$('qBase').hidden=true;S.actOpen=true;S.cmpFill=null;S.cmpL=null;$('lBack').hidden=true;S.hl2=null;S.popMap=null;S.hl=null;S.marks=[];S.pinM=null;S.sel=null;S.learnPois=null;S.qz=null;$('quiz').hidden=true;$('learn').hidden=true;$('info').hidden=true}
-const TILES={popolazione:[['mappa_c','Mappa dei cantoni','Colori in base agli abitanti'],['mappa_d','Mappa dei distretti','Colori in base agli abitanti'],['classifica','Classifica','I più e i meno popolati'],['piu','Chi ha più abitanti?','Confronta due cantoni'],['stima','Quanti abitanti?','Indovina la fascia di un cantone']],cantoni:[['impara','Impara','Tocca un cantone: vedi nome e capoluogo'],['localizza','Dove si trova?','Trova il cantone sulla carta'],['nomina','Come si chiama?','Leggi il nome del cantone evidenziato'],['capoluogo','Capoluogo','Qual è il capoluogo di questo cantone?'],['gioco','Sfida: tutti i cantoni','26 cantoni, 3 tentativi ciascuno, punti e tempo']],regioni:[['impara','Impara','Tocca una regione: vedi nome e caratteristiche'],['localizza','Dove si trova?','Trova la regione sulla carta'],['nomina','Come si chiama?','Leggi il nome della regione evidenziata'],['foto','Dalla foto alla regione','Da quale regione viene questa foto?']],fiumi:[['impara','Impara','Tocca un fiume, un lago o una diga: vedi nome e dati'],['localizza','Dove si trova?','Trova il fiume sulla carta'],['nomina','Come si chiama?','Leggi il nome del fiume evidenziato'],['valli','Valli attraversate','In quale valle scorre questo fiume?'],['bacini','Bacini e mari','A quale bacino appartiene? In quale mare finisce?'],['laghi','I laghi','Riconosci e trova i laghi'],['dighe','Le dighe','Trova le dighe e riconoscile dal nome'],['perche','Perché?','Domande per capire i fiumi del Ticino']],luoghi:[['impara','Impara','Tocca un punto e leggi le informazioni'],['localizza','Dove si trova?','Tocca il luogo sulla carta'],['nomina','Come si chiama?','Riconosci il luogo evidenziato']]};
+const TILES={tiregioni:[['impara','Impara','Tocca una zona: vedi nome e comuni'],['localizza','Dove si trova?','Trova la zona sulla carta'],['nomina','Come si chiama?','Leggi il nome della zona evidenziata']],popolazione:[['mappa_c','Mappa dei cantoni','Colori in base agli abitanti'],['mappa_d','Mappa dei distretti','Colori in base agli abitanti'],['classifica','Classifica','I più e i meno popolati'],['piu','Chi ha più abitanti?','Confronta due cantoni'],['stima','Quanti abitanti?','Indovina la fascia di un cantone']],cantoni:[['impara','Impara','Tocca un cantone: vedi nome e capoluogo'],['localizza','Dove si trova?','Trova il cantone sulla carta'],['nomina','Come si chiama?','Leggi il nome del cantone evidenziato'],['capoluogo','Capoluogo','Qual è il capoluogo di questo cantone?'],['gioco','Sfida: tutti i cantoni','26 cantoni, 3 tentativi ciascuno, punti e tempo']],regioni:[['impara','Impara','Tocca una regione: vedi nome e caratteristiche'],['localizza','Dove si trova?','Trova la regione sulla carta'],['nomina','Come si chiama?','Leggi il nome della regione evidenziata'],['foto','Dalla foto alla regione','Da quale regione viene questa foto?']],fiumi:[['impara','Impara','Tocca un fiume, un lago o una diga: vedi nome e dati'],['localizza','Dove si trova?','Trova il fiume sulla carta'],['nomina','Come si chiama?','Leggi il nome del fiume evidenziato'],['valli','Valli attraversate','In quale valle scorre questo fiume?'],['bacini','Bacini e mari','A quale bacino appartiene? In quale mare finisce?'],['laghi','I laghi','Riconosci e trova i laghi'],['dighe','Le dighe','Trova le dighe e riconoscile dal nome'],['perche','Perché?','Domande per capire i fiumi del Ticino']],luoghi:[['impara','Impara','Tocca un punto e leggi le informazioni'],['localizza','Dove si trova?','Tocca il luogo sulla carta'],['nomina','Come si chiama?','Riconosci il luogo evidenziato']]};
 function renderSetup(){
   const m=S.mod;if(m==='pm'){$('comp').hidden=true;$('setup').hidden=true;$('chipsWrap').hidden=true;return}
   $('comp').hidden=m!=='competenze'||!!S.qz||!!S.sketch;
   if(m==='competenze'){$('setup').hidden=true;$('chipsWrap').hidden=!(S.H||S.sat);syncChips();return}
-  const cmpM=['cantoni','luoghi','regioni','fiumi'].includes(m);
+  const cmpM=['cantoni','luoghi','regioni','fiumi','tiregioni'].includes(m);
   $('setup').hidden=m==='esplora'||(cmpM&&!!S.mode&&!S.actOpen&&!S.qz);$('bAct').hidden=!(cmpM&&!!S.mode&&!S.qz);$('bAct').textContent=S.actOpen?'✕ Attività':'☰ Attività';
   $('chipsWrap').hidden=!(S.H||S.sat);syncChips();
   if(!S.teacher)$('ansChips').innerHTML=chipHTML([['scegli','Scegli tra 4 nomi'],['scrivi','Scrivi il nome']],v=>S.ans===v,'ans');
   if(m==='esplora')return;
   $('modeChips').innerHTML=TILES[m].filter(([v])=>(m!=='fiumi'||(S.fiScope==='ch'?v!=='valli':v!=='bacini'))&&(!T.acts[m]||T.acts[m][v]!==0)&&!(S.map&&S.map.tilesOff&&(S.map.tilesOff[m]||[]).includes(v))).map(([v,t,d])=>`<button class="tile" type="button" data-mode="${v}" aria-pressed="${S.mode===v&&(v==='impara'||(m==='popolazione'&&/^(mappa|class)/.test(v)))}"><b>${t}</b><span>${d}</span></button>`).join('');
-  $('catWrap').hidden=m!=='luoghi'&&m!=='fiumi';$('catWrap').firstChild.textContent=m==='fiumi'?'Acque di':'Cosa';$('lLegend').hidden=false;if(m!=='popolazione')$('rankBox').hidden=true;if(m==='cantoni'||m==='luoghi'||m==='esplora')$('lLegend').innerHTML='';if(m==='fiumi'){if(!S.fiScope)S.fiScope=(S.map&&S.map.id==='ticino')?'ti':'ch';$('catChips').innerHTML=chipHTML([['ti','Ticino'],['ch','Svizzera']],v=>S.fiScope===v,'fsc')}else $('catChips').innerHTML=chipHTML(CATS.filter(([v])=>T.cats[v]),v=>!!S.cats[v],'cat');
+  $('catWrap').hidden=m!=='luoghi'&&m!=='fiumi'&&m!=='tiregioni';$('catWrap').firstChild.textContent=m==='fiumi'?'Acque di':m==='tiregioni'?'Livello':'Cosa';$('lLegend').hidden=false;if(m!=='popolazione')$('rankBox').hidden=true;if(m==='cantoni'||m==='luoghi'||m==='esplora')$('lLegend').innerHTML='';if(m==='fiumi'){if(!S.fiScope)S.fiScope=(S.map&&S.map.id==='ticino')?'ti':'ch';$('catChips').innerHTML=chipHTML([['ti','Ticino'],['ch','Svizzera']],v=>S.fiScope===v,'fsc')}else if(m==='tiregioni')$('catChips').innerHTML=chipHTML([['reg','Regioni'],['sub','Sotto-regioni']],v=>tiLvl()===v,'tlv');else $('catChips').innerHTML=chipHTML(CATS.filter(([v])=>T.cats[v]),v=>!!S.cats[v],'cat');
   if(S.H)draw();
 }
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mod=b.dataset.m;S.mode=(S.mod==='popolazione'||S.mod==='competenze')?'':'impara';endSketch();resetModState();modLayers(S.mod);if(S.mod==='luoghi')lugLayers();
   [...$('mods').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
   $('hint').hidden=true;
-  if(S.mod==='esplora'){$('hint').hidden=false;$('hint').textContent='Tocca un punto della carta per sapere che comune è.'}else if(S.mod==='popolazione'){S.mode=''}else if(S.mod==='competenze'){S.mode='';compHome()}else if(S.mod==='regioni'){regIntro()}else if(S.mod==='fiumi'){fiIntro()}
+  if(S.mod==='esplora'){$('hint').hidden=false;$('hint').textContent='Tocca un punto della carta per sapere che comune è.'}else if(S.mod==='popolazione'){S.mode=''}else if(S.mod==='competenze'){S.mode='';compHome()}else if(S.mod==='regioni'){regIntro()}else if(S.mod==='tiregioni'){tiLayers();tiIntro()}else if(S.mod==='fiumi'){fiIntro()}
   else if(S.mod==='cantoni'){S.mode='impara'}
   renderSetup();if(S.H)draw();
 });
@@ -788,11 +791,12 @@ $('setup').addEventListener('click',e=>{
   const t=e.target.closest('.tile');
   if(t&&S.mod==='popolazione'){popStart(t.dataset.mode);return}
   if(t){S.mode=t.dataset.mode;resetModState();S.actOpen=false;
-    if(S.mode==='impara'){if(S.mod==='luoghi')lugLayers();else if(S.mod==='regioni')applyLayers({reg:1});else if(S.mod==='fiumi')applyLayers({fiumi:1,nfiumi:1,laghi:1,nlaghi:1,dighe:1});renderSetup();$('hint').hidden=false;$('hint').textContent=S.mod==='cantoni'?'Tocca un cantone sulla carta.':S.mod==='regioni'?'Tocca una regione sulla carta.':S.mod==='fiumi'?'Tocca un fiume o un lago sulla carta.':'Tocca un punto segnato sulla carta.';if(S.mod==='regioni')regIntro();if(S.mod==='fiumi')fiIntro();return}
+    if(S.mode==='impara'){if(S.mod==='luoghi')lugLayers();else if(S.mod==='regioni')applyLayers({reg:1});else if(S.mod==='tiregioni')tiLayers();else if(S.mod==='fiumi')applyLayers({fiumi:1,nfiumi:1,laghi:1,nlaghi:1,dighe:1});renderSetup();$('hint').hidden=false;$('hint').textContent=S.mod==='cantoni'?'Tocca un cantone sulla carta.':S.mod==='regioni'?'Tocca una regione sulla carta.':S.mod==='tiregioni'?'Tocca una zona del Ticino sulla carta.':S.mod==='fiumi'?'Tocca un fiume o un lago sulla carta.':'Tocca un punto segnato sulla carta.';if(S.mod==='regioni')regIntro();if(S.mod==='tiregioni')tiIntro();if(S.mod==='fiumi')fiIntro();return}
     if(S.mod==='cantoni'&&S.mode==='gioco'){gameAsk();return}
     if(S.mod==='fiumi'&&S.mode==='perche'){S.qLen=null;startQuiz();return}
     askLen(startQuiz);return}
   const b=e.target.closest('.chip');if(!b)return;
+  if(b.dataset.tlv){S.tiLvl=b.dataset.tlv;S.hl=null;S.marks=[];renderSetup();if(S.mode==='impara'){tiLayers();tiIntro()}draw();return}
   if(b.dataset.fsc){S.fiScope=b.dataset.fsc;S.hl=null;S.marks=[];renderSetup();if(S.mode==='impara')fiIntro();draw();return}
   if(b.dataset.cat){const c=b.dataset.cat;S.cats[c]=S.cats[c]?0:1;if(!Object.values(S.cats).some(Boolean))S.cats[c]=1;if(S.mode==='impara'){S.modeKeep=1;if(S.mod==='luoghi')lugLayers()}renderSetup()}
 });
@@ -806,6 +810,7 @@ function modTap(m){
   if(S.qz&&!S.qz.over){quizTap(m);return}
   if(S.mode!=='impara'){draw();return}
   if(S.mod==='regioni'){regTap(m);return}
+  if(S.mod==='tiregioni'){tiTap(m);return}
   if(S.mod==='fiumi'){fiTap(m);return}
   $('learn').hidden=false;$('hint').hidden=true;S.hl=null;S.marks=[];S.pinM=m;
   if(S.mod==='cantoni'){
@@ -829,6 +834,7 @@ function modTap(m){
 
 /* ---------- quiz ---------- */
 function makeQuestions(){
+  if(S.mod==='tiregioni'){const all=tiItems(),n=qN()||all.length;let pool=[];while(pool.length<n)pool=pool.concat(shuffle(all));return pool.slice(0,n).map(it=>({it,mode:S.mode,done:false}))}
   if(S.mod==='regioni')return regQuestions();
   if(S.mod==='fiumi')return fiQuestions();
   if(S.mod==='popolazione')return popQuestions();
@@ -947,6 +953,7 @@ function showQ(){
   $('qFb').hidden=true;$('qNote').hidden=true;$('qNext').hidden=true;$('qOpts').innerHTML='';$('qAns').hidden=true;
   const it=q.it,tw=typeWord(it.t);
   if(it.t==='r'){regShowQ(q);draw();return}
+  if(it.t==='t'){tiShowQ(q);draw();return}
   if(S.mod==='fiumi'){fiShowQ(q);if(S.ans==='scrivi'&&q.mode==='nomina'){$('qOpts').innerHTML='';answerUI(q)}draw();return}
   if(q.mode==='piu'||q.mode==='stima'){showPopQ(q);draw();return}
   if(q.mode==='gioco'){z.tries=0;gResume(z);$('qText').textContent='Tocca sulla carta: dov\'è il cantone '+it.name+'?';$('qProg').textContent='Cantone '+(z.i+1)+' di '+z.qs.length;$('qScore').textContent='Punti: '+z.pts+' · '+fmtT(gEl(z));draw();return}
@@ -998,10 +1005,11 @@ function finishQ(ok,msg,extra){
     if(it.t==='k')S.hl={k:it.k,col:'rgba(47,125,50,.45)',line:'#2F7D32'};
     else if(it.t==='l')S.hl={li:it.li,col:'rgba(47,125,50,.5)',line:'#2F7D32'};
     else if(it.t==='r')S.hl={rg:it.r,col:'rgba(47,125,50,.4)',line:'#2F7D32'};
+    else if(it.t==='t')S.hl={tr:tiOf(it).rings,col:'rgba(47,125,50,.45)',line:'#2F7D32'};
     else if(it.t==='f'){S.hl={fi:it.f,col:'',line:'#2F7D32'};S.marks=(extra||[]).slice()}
     else if(it.t==='q'){S.hl=null;S.marks=[]}
     else S.marks=[{x:it.x,y:it.y,col,label:it.name.replace(/\s*\(.*\)/,'')}].concat(extra||[]);
-    if(it.t==='k'||it.t==='l'||it.t==='r')S.marks=(extra||[]).slice();
+    if(it.t==='k'||it.t==='l'||it.t==='r'||it.t==='t')S.marks=(extra||[]).slice();
   }
   $('qNext').hidden=false;$('qNext').textContent=z.i+1>=z.qs.length?'Vedi il risultato':'Avanti';
   draw();
@@ -1011,6 +1019,7 @@ function quizTap(m){
   const it=q.it;let ok=false,msg='';
   const tap={x:m[0],y:m[1],col:'#D52B1E',dot:1,r:10};
   if(S.mod==='fiumi'&&(it.t==='f'||it.t==='w'||it.t==='d')){fiTapQ(q,m,tap);return}
+  if(it.t==='t'){tiTapQ(q,m,tap);return}
   if(it.t==='r'){let j=findReg(m[0],m[1]);ok=j===it.r;if(!ok&&it.name==='Pianura padana'&&lakeHit(DB.reg[it.r],m[0],m[1],60)){ok=true;j=it.r}msg=ok?'Giusto! Quella è la regione: '+it.name+'.':(j>=0?'No: quella è la regione '+DB.reg[j].n+'. Quella cercata è in verde.':'No: hai toccato fuori dalla Svizzera. La regione cercata è in verde.');S.marks=[];finishQ(ok,msg,ok?[]:[tap]);return}
   if(it.t==='k'){
     const c=findCant(m[0],m[1]);const kk=c?DB.cant.indexOf(c)+1:0;ok=kk===it.k;
@@ -1317,6 +1326,68 @@ function regShowQ(q){
 }
 
 
+/* ================= MODULO TICINO: regioni e sotto-regioni ================= */
+/*TI_GR_START*/const TI_GR={"reg":["Locarnese e Vallemaggia","Bellinzonese","Tre Valli","Luganese","Mendrisiotto"],"sub":[{"n":"Vallemaggia","r":0,"c":["Avegno Gordevio","Bosco/Gurin","Campo (Vallemaggia)","Cerentino","Cevio","Lavizzara","Linescio","Maggia"]},{"n":"Verzasca","r":0,"c":["Mergoscia","Lavertezzo","Verzasca"]},{"n":"Onsernone","r":0,"c":["Onsernone"]},{"n":"Melezza","r":0,"c":["Centovalli","Terre di Pedemonte"]},{"n":"Sponda destra","r":0,"c":["Ascona","Brione sopra Minusio","Brissago","Locarno","Losone","Minusio","Muralto","Orselina","Ronco sopra Ascona"]},{"n":"Gambarogno","r":0,"c":["Gambarogno"]},{"n":"Piano di Magadino","r":0,"c":["Cugnasco-Gerra","Gordola","Tenero-Contra"]},{"n":"Bellinzonese","r":1,"c":["Bellinzona","Arbedo-Castione","Lumino","Cadenazzo","Sant'Antonino"]},{"n":"Leventina","r":2,"c":["Airolo","Bedretto","Dalpe","Faido","Giornico","Personico","Pollegio","Quinto"]},{"n":"Blenio","r":2,"c":["Acquarossa","Blenio","Serravalle"]},{"n":"Riviera","r":2,"c":["Biasca","Riviera"]},{"n":"Lugano","r":3,"c":["Cadempino","Canobbio","Collina d'Oro","Comano","Cureglia","Grancia","Lamone","Lugano","Massagno","Melide","Morcote","Muzzano","Paradiso","Porza","Savosa","Sorengo","Vezia","Vico Morcote"]},{"n":"Malcantone","r":3,"c":["Alto Malcantone","Aranno","Cademario","Pura","Agno","Bioggio","Caslano","Magliaso","Neggio","Vernate","Tresa","Lema"]},{"n":"Valli di Lugano","r":3,"c":["Capriasca","Origlio","Ponte Capriasca","Bedano","Gravesano","Isone","Manno","Mezzovico-Vira","Monteceneri","Torricella-Taverne","C'za Cadenazzo/Monteceneri","C'za Capriasca/Lugano"]},{"n":"Mendrisio","r":4,"c":["Arogno","Bissone","Brusino Arsizio","Coldrerio","Mendrisio","Novazzano","Riva San Vitale","Stabio","Val Mara"]},{"n":"Valle di Muggio","r":4,"c":["Breggia","Castel San Pietro"]},{"n":"Chiasso","r":4,"c":["Balerna","Chiasso","Morbio Inferiore","Vacallo"]}]};/*TI_GR_END*/
+const TI_RC=['#5FA0F0','#C65BE0','#EE9B16','#1F86A6','#7BD24A'];
+const TI_AL={'Locarnese e Vallemaggia':['Locarnese','Locarnese Vallemaggia'],'Tre Valli':['Tre valli','3 valli'],'Valli di Lugano':['Valli luganesi'],'Piano di Magadino':['Piano Magadino'],'Valle di Muggio':['Val di Muggio','Muggio'],'Sponda destra':['Sponda destra del Verbano']};
+let TIG=null;
+function tiMix(hex,f){const n=parseInt(hex.slice(1),16),t=f>=0?255:0,a=Math.abs(f);return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(t-v)*a).toString(16).padStart(2,'0')).join('')}
+function tiInit(){
+  if(TIG)return TIG;
+  const ti=DB.K.indexOf('TI'),byName=new Map();for(const c of DB.com)if(c.k===ti)byName.set(c.n,c);
+  const subs=TI_GR.sub.map(s=>({n:s.n,r:s.r,coms:s.c.map(n=>byName.get(n)).filter(Boolean)}));
+  const regs=TI_GR.reg.map(n=>({n,subs:[],coms:[]}));
+  const of=new Map();
+  subs.forEach((s,j)=>{s.i=j;regs[s.r].subs.push(j);regs[s.r].coms.push(...s.coms);s.coms.forEach(c=>of.set(c,s))});
+  const fin=(g,col)=>{g.rings=[];for(const c of g.coms)for(const r of c.r)g.rings.push(r);g.b=bboxOf(g.rings);g.col=col;
+    let sx=0,sy=0;for(const c of g.coms){sx+=c.c[0];sy+=c.c[1]}sx/=g.coms.length;sy/=g.coms.length;let best=g.coms[0],bd=1e9;for(const c of g.coms){const d=Math.hypot(c.c[0]-sx,c.c[1]-sy);if(d<bd){bd=d;best=c}}g.lp=best.c};
+  regs.forEach((g,i)=>fin(g,TI_RC[i]));
+  subs.forEach(s=>{const n=regs[s.r].subs.length,p=regs[s.r].subs.indexOf(s.i);fin(s,tiMix(TI_RC[s.r],n>1?-0.22+0.62*p/(n-1):0))});
+  const seg=new Map();
+  for(const c of byName.values())for(const r of c.r){const n=r.length/2;for(let i=0;i<n;i++){const j=(i+1)%n,x0=r[2*i],y0=r[2*i+1],x1=r[2*j],y1=r[2*j+1];if(x0===x1&&y0===y1)continue;const k=(x0<x1||(x0===x1&&y0<y1))?x0+','+y0+','+x1+','+y1:x1+','+y1+','+x0+','+y0;let a=seg.get(k);if(!a)seg.set(k,a=[]);a.push(c)}}
+  const bs=[],br=[];
+  for(const [k,a] of seg){if(a.length!==2)continue;const sa=of.get(a[0]),sb=of.get(a[1]);if(!sa||!sb||sa===sb)continue;const q=k.split(',').map(Number);bs.push(...q);if(sa.r!==sb.r)br.push(...q)}
+  return TIG={regs,subs,of,bs:new Float32Array(bs),br:new Float32Array(br)};
+}
+function findTi(x,y){const c=findCom(x,y);if(!c)return null;const g=tiInit(),s=g.of.get(c);return s?{s,c}:null}
+function tiLines(ctx,H,arr,k,w,col){ctx.beginPath();for(let i=0;i<arr.length;i+=4){const sg=clipSeg(H,arr[i],arr[i+1],arr[i+2],arr[i+3]);if(!sg)continue;const p=applyH(H,sg[0],sg[1]),q=applyH(H,sg[2],sg[3]);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1])}ctx.lineWidth=w*k;ctx.strokeStyle=col;ctx.stroke()}
+function tiFill(ctx,H,W,Hh,k,L){
+  if(!L.tireg&&!L.tisub)return;const g=tiInit(),sub=!!L.tisub;
+  for(const o of sub?g.subs:g.regs){if(!visible(o.b,H,W,Hh))continue;ctx.beginPath();polyPath(ctx,o.rings,H);ctx.fillStyle=o.col+'a6';ctx.fill('evenodd')}
+  ctx.lineCap='round';if(sub)tiLines(ctx,H,g.bs,k,1.1,'rgba(25,25,25,.85)');tiLines(ctx,H,g.br,k,2.4,'rgba(25,25,25,.92)');ctx.lineCap='butt';
+}
+function tiLabels(ctx,H,W,Hh,k,L){
+  if(!L.tireg&&!L.tisub)return;const g=tiInit(),sub=!!L.tisub,fs=(sub?13:16)*k,placed=[];
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.font=`700 ${fs}px Signika,sans-serif`;
+  for(const o of sub?g.subs:g.regs){const q=proj(H,o.lp[0],o.lp[1]);if(!q||q[0]<0||q[1]<0||q[0]>W||q[1]>Hh)continue;const t=sub?o.n:o.n.toUpperCase(),tw=ctx.measureText(t).width,r=[q[0]-tw/2,q[1]-fs/2,q[0]+tw/2,q[1]+fs/2];
+    if(placed.some(p=>r[0]<p[2]&&r[2]>p[0]&&r[1]<p[3]&&r[3]>p[1]))continue;placed.push(r);ctx.lineWidth=fs*.28;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(t,q[0],q[1]);ctx.fillStyle='#fff';ctx.fillText(t,q[0],q[1])}
+}
+function tiLvl(){return S.tiLvl||'reg'}
+function tiLayers(){applyLayers({tireg:tiLvl()==='reg'?1:0,tisub:tiLvl()==='sub'?1:0})}
+function tiLegend(){const g=tiInit();return '<div style="margin-top:6px">'+g.regs.map(r=>`<div><i class="sw" style="background:${r.col}"></i>${r.n}</div>`).join('')+'</div><div class="note" style="margin-top:6px">Zone formate raggruppando i comuni (secondo l\'elenco SUPSI-ISPAT, adattato alle fusioni successive): servono a orientarsi.</div>'}
+function tiIntro(){
+  S.hl=null;S.marks=[];S.pinM=null;$('learn').hidden=false;$('rankBox').hidden=true;$('lBack').hidden=true;
+  $('lName').textContent=tiLvl()==='reg'?'Le regioni del Ticino':'Le sotto-regioni del Ticino';$('lSub').textContent='Tocca una zona sulla carta per leggerne il nome e i comuni.';$('lNote').textContent='';$('lLegend').innerHTML=tiLegend();
+}
+function tiTap(m){
+  $('learn').hidden=false;$('hint').hidden=true;S.marks=[];S.pinM=m;const h=findTi(m[0],m[1]),g=tiInit();
+  if(!h){S.hl=null;$('lName').textContent='Fuori dal Ticino';$('lSub').textContent='';$('lNote').textContent='Tocca un punto dentro il Ticino.'}
+  else if(tiLvl()==='reg'){const r=g.regs[h.s.r];S.hl={tr:r.rings,col:'rgba(255,255,255,.14)',line:'#1D1F1E'};$('lName').textContent=r.n;$('lSub').textContent='Sotto-regioni: '+r.subs.map(i=>g.subs[i].n).join(', ');$('lNote').textContent='Comune toccato: '+h.c.n}
+  else{const s=h.s;S.hl={tr:s.rings,col:'rgba(255,255,255,.14)',line:'#1D1F1E'};$('lName').textContent=s.n;$('lSub').textContent='Regione: '+g.regs[s.r].n;$('lNote').textContent='Comuni: '+s.coms.map(c=>c.n).filter(n=>!/^C'za/.test(n)).join(', ')}
+  $('lLegend').innerHTML=tiLegend();draw();
+}
+function tiItems(){const g=tiInit(),reg=tiLvl()==='reg';return (reg?g.regs:g.subs).map((o,i)=>({t:'t',lv:reg?'reg':'sub',g:i,name:o.n,alias:TI_AL[o.n]||[]}))}
+function tiOf(it){const g=tiInit();return it.lv==='reg'?g.regs[it.g]:g.subs[it.g]}
+function tiShowQ(q){const it=q.it;
+  if(q.mode==='localizza')$('qText').textContent='Tocca sulla carta '+(it.lv==='reg'?'la regione':'la sotto-regione')+': '+it.name;
+  else{$('qText').textContent='Come si chiama '+(it.lv==='reg'?'questa regione?':'questa sotto-regione?');S.hl={tr:tiOf(it).rings,col:'rgba(224,162,27,.55)',line:'#E0A21B'};answerUI(q)}}
+function tiTapQ(q,m,tap){const it=q.it,h=findTi(m[0],m[1]),g=tiInit();let ok=false,msg;
+  if(!h)msg='No: hai toccato fuori dal Ticino. La zona cercata ('+it.name+') è in verde.';
+  else{const gi=it.lv==='reg'?h.s.r:h.s.i,got=it.lv==='reg'?g.regs[h.s.r].n:h.s.n;ok=gi===it.g;msg=ok?'Giusto! Quella è la zona: '+it.name+'.':'No: quella è '+got+'. Quella cercata ('+it.name+') è in verde.'}
+  S.marks=[];finishQ(ok,msg,ok?[]:[tap])}
+
+
+
 /* ================= MODULO FIUMI (Ticino) ================= */
 for(const c of DB.riv){const ps=parsePath(c.p);let lp=ps[0];for(const q of ps)if(q.length>lp.length)lp=q;c.pts=lp;c.r=ps.map(p=>{const n=p.length/2,r=new Float32Array(p.length*2);r.set(p);for(let i=0;i<n;i++){r[2*(n+i)]=p[2*(n-1-i)];r[2*(n+i)+1]=p[2*(n-1-i)+1]}return r});c.b=bboxOf(c.r);delete c.p}
 const FI_ART={Ticino:'il Ticino',Maggia:'la Maggia',Verzasca:'la Verzasca',Brenno:'il Brenno',Bavona:'la Bavona',Isorno:"l'Isorno",Melezza:'la Melezza',Morobbia:'la Morobbia',Vedeggio:'il Vedeggio',Cassarate:'il Cassarate',Magliasina:'la Magliasina',Breggia:'la Breggia',Laveggio:'il Laveggio',Calancasca:'la Calancasca',Moesa:'la Moesa',Tresa:'la Tresa'};
@@ -1577,11 +1648,11 @@ function pmReadTeacher(){if(!S.teacher)return;const q=T.pm;q.mod=$('pmFMod').val
 ['pmFMod','pmFProc','pmFTema','pmFDif','pmFId','pmOn'].forEach(i=>$(i).addEventListener('change',pmReadTeacher));
 $('pmGo').addEventListener('click',()=>{pmReadTeacher();$('menu').hidden=true;pmOpen('*')});
 
-const ACT_LIST={cantoni:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['capoluogo','Capoluogo']],luoghi:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?']],fiumi:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['valli','Valli attraversate'],['bacini','Bacini e mari'],['laghi','I laghi'],['dighe','Le dighe'],['perche','Perché?']],regioni:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['foto','Dalla foto alla regione']],popolazione:[['mappa_c','Mappa dei cantoni'],['mappa_d','Mappa dei distretti'],['classifica','Classifica'],['piu','Chi ha più abitanti?'],['stima','Quanti abitanti?']]};
-const MOD_NAMES={esplora:'Esplora',cantoni:'Cantoni',luoghi:'Luoghi',popolazione:'Popolazione',competenze:'Sfide',regioni:'Regioni naturali',fiumi:'Acque'};
+const ACT_LIST={tiregioni:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?']],cantoni:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['capoluogo','Capoluogo']],luoghi:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?']],fiumi:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['valli','Valli attraversate'],['bacini','Bacini e mari'],['laghi','I laghi'],['dighe','Le dighe'],['perche','Perché?']],regioni:[['impara','Impara'],['localizza','Dove si trova?'],['nomina','Come si chiama?'],['foto','Dalla foto alla regione']],popolazione:[['mappa_c','Mappa dei cantoni'],['mappa_d','Mappa dei distretti'],['classifica','Classifica'],['piu','Chi ha più abitanti?'],['stima','Quanti abitanti?']]};
+const MOD_NAMES={esplora:'Esplora',cantoni:'Cantoni',luoghi:'Luoghi',popolazione:'Popolazione',competenze:'Sfide',regioni:'Regioni naturali',fiumi:'Acque',tiregioni:'Ticino: regioni'};
 const CAT_NAMES={c:'Città',v:'Cime',p:'Passi',l:'Laghi'};
-const LAY_NAMES={naz:'Nazioni',cant:'Cantoni',dist:'Distretti',com:'Comuni',ncant:'Nomi cantoni',nomi:'Nomi comuni',ncity:'Nomi città (principali)',nfiumi:'Nomi fiumi',nlaghi:'Nomi laghi',dighe:'Dighe',reg:'Regioni naturali',fiumi:'Fiumi',laghi:'Laghi',strade:'Autostrade',ferr:'Ferrovie',cime:'Vette',passi:'Passi',citta:'Città',pop:'Popolazione'};
-function defCfg(){const a={};for(const m in ACT_LIST){a[m]={};ACT_LIST[m].forEach(x=>a[m][x[0]]=1)}return{mods:{esplora:1,cantoni:1,luoghi:1,popolazione:1,competenze:1,regioni:1,fiumi:1},acts:a,cats:{c:1,v:1,p:1,l:1},lay:{com:1,dist:1,cant:1,nomi:1},n:10,ans:'scegli',q:'',pm:{on:0,mod:'',proc:'',tema:'',dif:0,id:''},map:''}}
+const LAY_NAMES={naz:'Nazioni',cant:'Cantoni',dist:'Distretti',com:'Comuni',ncant:'Nomi cantoni',nomi:'Nomi comuni',ncity:'Nomi città (principali)',nfiumi:'Nomi fiumi',nlaghi:'Nomi laghi',dighe:'Dighe',reg:'Regioni naturali',fiumi:'Fiumi',laghi:'Laghi',strade:'Autostrade',ferr:'Ferrovie',tireg:'Regioni del Ticino',tisub:'Sotto-regioni del Ticino',cime:'Vette',passi:'Passi',citta:'Città',pop:'Popolazione'};
+function defCfg(){const a={};for(const m in ACT_LIST){a[m]={};ACT_LIST[m].forEach(x=>a[m][x[0]]=1)}return{mods:{esplora:1,cantoni:1,luoghi:1,popolazione:1,competenze:1,regioni:1,fiumi:1,tiregioni:1},acts:a,cats:{c:1,v:1,p:1,l:1},lay:{com:1,dist:1,cant:1,nomi:1},n:10,ans:'scegli',q:'',pm:{on:0,mod:'',proc:'',tema:'',dif:0,id:''},map:''}}
 let T=defCfg();S.teacher=false;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -1775,7 +1846,7 @@ function refreshUI(){
   $('start').hidden=!(S.ready&&!S.live&&!S.frame&&$('msg').hidden)||S.pm;
   const vis=['info','setup','learn','quiz','comp'].some(id=>!$(id).hidden);
   $('panel').hidden=!vis||(!S.ready)||S.pm;
-  $('cardTitle').textContent=!$('quiz').hidden?'Quiz':S.mod==='cantoni'?'Cantoni':S.mod==='luoghi'?'Luoghi':S.mod==='popolazione'?'Popolazione':S.mod==='competenze'?'Sfide':S.mod==='regioni'?'Regioni naturali':S.mod==='fiumi'?'Acque':'Esplora';
+  $('cardTitle').textContent=!$('quiz').hidden?'Quiz':S.mod==='cantoni'?'Cantoni':S.mod==='luoghi'?'Luoghi':S.mod==='popolazione'?'Popolazione':S.mod==='competenze'?'Sfide':S.mod==='regioni'?'Regioni naturali':S.mod==='fiumi'?'Acque':S.mod==='tiregioni'?'Ticino':'Esplora';
   $('satAttr').hidden=!S.sat;if(!S.H)$('scaleBar').hidden=true;$('bRe').hidden=!S.live;$('zoomCtl').hidden=$('view').hidden||!S.frame;$('lhook').hidden=$('zoomCtl').hidden;
   $('mCam').textContent=S.live?'Riavvia la fotocamera':'Avvia la fotocamera';
   const z=S.qz;if(z&&!z.over&&!z.answered&&!S.H&&z.qs[z.i].mode!=='foto'){$('qNote').textContent=NOLOCK;$('qNote').hidden=false}

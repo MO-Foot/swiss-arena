@@ -1,19 +1,21 @@
 {
   "0": "app.js",
-  "1": "modTap",
+  "1": "cantName",
   "2": "draw",
-  "3": "lsGet",
+  "3": "loadMap",
   "4": "showQ",
   "5": "compLaunch",
   "6": "applyCfg",
   "7": "liveTick",
-  "8": "satRender",
-  "9": "lsSet",
+  "8": "satSchedule",
+  "9": "fmtN",
   "10": "tileToData",
   "11": "costruisci_dighe.py",
-  "12": "fiLegend",
+  "12": "recognize",
   "13": "pmDens",
   "14": "pmMini",
-  "15": "lkInit",
-  "16": "regLegend"
+  "15": "tiInit",
+  "16": "modTap",
+  "17": "layoutView",
+  "18": "compRender"
 }

@@ -1,8 +1,8 @@
 {
   "sorgenti/app.js": {
-    "mtime": 1796635528.8033025,
-    "seen": 1796635530.0717976,
-    "ast_hash": "8fa02fa990433a63e041529e87217d5c",
+    "mtime": 1796650613.3909092,
+    "seen": 1796650616.122791,
+    "ast_hash": "4dbcbecab171e0f9608b69f01dc17327",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -24,14 +24,14 @@
     "semantic_hash": ""
   },
   "sorgenti/markup.html": {
-    "mtime": 1796635528.881527,
-    "seen": 1796635530.0717995,
-    "ast_hash": "35da20fd17bf520d9181cae03979728e",
+    "mtime": 1796650613.4796505,
+    "seen": 1796650616.1227956,
+    "ast_hash": "fb41378cbe8dc205db001b96f9ea463a",
     "semantic_hash": ""
   },
   "sorgenti/app.css": {
-    "mtime": 1796635528.7861352,
-    "seen": 1796635530.0717962,
+    "mtime": 1796650613.3775837,
+    "seen": 1796650616.1227882,
     "ast_hash": "4c07368a0f832bf93b986eec489a83f8",
     "semantic_hash": ""
   },
@@ -45,6 +45,18 @@
     "mtime": 1796425197.5722744,
     "seen": 1796425223.4466505,
     "ast_hash": "e51cb58c8a807e3621e6ab08f3f8db44",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/costruisci_regioni.py": {
+    "mtime": 1796650589.5333686,
+    "seen": 1796650616.1227674,
+    "ast_hash": "eec6e2d7505b20bcb76f9172df69cb7d",
+    "semantic_hash": ""
+  },
+  "dati/regioni_ticino/sottoregioni_2015.py": {
+    "mtime": 1796650376.7508125,
+    "seen": 1796650616.1227717,
+    "ast_hash": "ab45d4ad113d853fe96bf0203b2971f8",
     "semantic_hash": ""
   }
 }
