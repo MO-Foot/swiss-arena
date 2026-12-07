@@ -1,7 +1,7 @@
 {
   "sorgenti/app.js": {
-    "mtime": 1796425222.3098118,
-    "seen": 1796425223.4466536,
+    "mtime": 1796635137.4214792,
+    "seen": 1796635139.826537,
     "ast_hash": "8fa02fa990433a63e041529e87217d5c",
     "semantic_hash": ""
   },
@@ -24,14 +24,14 @@
     "semantic_hash": ""
   },
   "sorgenti/markup.html": {
-    "mtime": 1796425222.3800147,
-    "seen": 1796425223.4466555,
-    "ast_hash": "f00c77d9e8b4c1d9d619779bc948a973",
+    "mtime": 1796635137.497095,
+    "seen": 1796635139.8265402,
+    "ast_hash": "dcd0931aa6e23e1e5546910eee0000d0",
     "semantic_hash": ""
   },
   "sorgenti/app.css": {
-    "mtime": 1796425222.2960145,
-    "seen": 1796425223.4466524,
+    "mtime": 1796635137.4056566,
+    "seen": 1796635139.826535,
     "ast_hash": "efc8c88106337fa9b0dccfec314df3f7",
     "semantic_hash": ""
   },

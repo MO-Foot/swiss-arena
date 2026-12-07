@@ -379,6 +379,21 @@ body.geo:not(.d-phone.port) #chipsWrap .chip.g-b[aria-pressed=false]{color:#555}
 body:has(#quiz:not([hidden])) #measBox,body:has(#quiz:not([hidden])) #zMeas{display:none!important}
 </style></head>
 <body>
+<!-- accesso con password (solo il codice SHA-256 è nel file) -->
+<script>(function(){
+const HASH='015e48e32f84f3b5ba6eb684bcb623bdf15cbf2821cd4273f1edad887390d7ce',KEY='swissarena_accesso';
+function ok(){try{return localStorage.getItem(KEY)===HASH}catch(e){return false}}
+if(ok())return;
+const st=document.createElement('style');st.textContent='#pwGate{position:fixed;inset:0;z-index:2147483647;background:#0f1a2b;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}#pwGate form{background:#fff;border-radius:14px;padding:26px 24px;width:min(320px,88vw);box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center}#pwGate h1{margin:0 0 4px;font-size:20px;color:#0f1a2b}#pwGate p{margin:0 0 14px;font-size:13px;color:#666}#pwGate input{width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px;border:1px solid #bbb;border-radius:8px}#pwGate button{margin-top:12px;width:100%;padding:11px;font-size:16px;border:0;border-radius:8px;background:#D52B1E;color:#fff;cursor:pointer}#pwGate .er{color:#c00;font-size:13px;min-height:18px;margin-top:8px}';
+document.head.appendChild(st);
+const g=document.createElement('div');g.id='pwGate';
+g.innerHTML='<form autocomplete="off"><h1>Swiss Arena</h1><p>Inserisci la password per entrare</p><input type="password" id="pwIn" placeholder="Password" autocomplete="current-password"><button type="submit">Entra</button><div class="er" id="pwEr"></div></form>';
+document.body.appendChild(g);
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+g.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha(document.getElementById('pwIn').value)}catch(x){document.getElementById('pwEr').textContent='Apri la pagina con https per entrare';return}
+ if(h===HASH){try{localStorage.setItem(KEY,HASH)}catch(x){}g.remove()}else{document.getElementById('pwEr').textContent='Password errata';document.getElementById('pwIn').select()}});
+setTimeout(()=>{const i=document.getElementById('pwIn');if(i)i.focus()},50);
+})()</script>
 <div id="app">
  <div class="stage" id="stage">
   <video id="vid" playsinline muted autoplay></video>
