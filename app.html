@@ -3185,7 +3185,7 @@ const ACT_LIST={tiregioni:[['impara','Impara'],['localizza','Dove si trova?'],['
 const MOD_NAMES={esplora:'Esplora',cantoni:'Cantoni',luoghi:'Luoghi',popolazione:'Popolazione',competenze:'Sfide',regioni:'Regioni naturali',fiumi:'Acque',tiregioni:'Ticino: regioni'};
 const CAT_NAMES={c:'Città',v:'Cime',p:'Passi',l:'Laghi'};
 const LAY_NAMES={naz:'Nazioni',cant:'Cantoni',dist:'Distretti',com:'Comuni',ncant:'Nomi cantoni',nomi:'Nomi comuni',ncity:'Nomi città (principali)',nfiumi:'Nomi fiumi',nlaghi:'Nomi laghi',dighe:'Dighe',reg:'Regioni naturali',fiumi:'Fiumi',laghi:'Laghi',strade:'Autostrade',ferr:'Ferrovie',tireg:'Regioni del Ticino',tisub:'Sotto-regioni del Ticino',tizon:'Zone di dettaglio del Ticino',cime:'Vette',passi:'Passi',citta:'Città',pop:'Popolazione'};
-function defCfg(){const a={};for(const m in ACT_LIST){a[m]={};ACT_LIST[m].forEach(x=>a[m][x[0]]=1)}return{mods:{esplora:1,cantoni:1,luoghi:1,popolazione:1,competenze:1,regioni:1,fiumi:1,tiregioni:1},acts:a,cats:{c:1,v:1,p:1,l:1},lay:{com:1,dist:1,cant:1,nomi:1},n:10,ans:'scegli',q:'',pm:{on:0,mod:'',proc:'',tema:'',dif:0,id:''},map:''}}
+function defCfg(){const a={};for(const m in ACT_LIST){a[m]={};ACT_LIST[m].forEach(x=>a[m][x[0]]=1)}return{mods:{esplora:1,cantoni:1,luoghi:1,popolazione:1,competenze:1,regioni:1,fiumi:1,tiregioni:1},acts:a,cats:{c:1,v:1,p:1,l:1},lay:Object.fromEntries(Object.keys(LAY_NAMES).map(k=>[k,1])),n:10,ans:'scegli',q:'',pm:{on:0,mod:'',proc:'',tema:'',dif:0,id:''},map:''}}
 let T=defCfg();S.teacher=false;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -3197,7 +3197,8 @@ function loadCfg(){
   let fromLink=false,docHash=false;
   try{const h=location.hash||'';docHash=/docente/.test(h);const m=h.match(/c=([^&]+)/);if(m){T=mergeCfg(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))));fromLink=true;saveCfg()}}catch(e){}
   if(!fromLink){const j=lsGet('swissarena.cfg');if(j){try{T=mergeCfg(JSON.parse(j))}catch(e){}}}
-  S.lockedLink=fromLink&&!docHash;
+  if(fromLink&&!docHash)lsSet('swissarena.locked','1');
+  S.lockedLink=!docHash&&(fromLink||lsGet('swissarena.locked')==='1');
 }
 const MOD_HIDE=['competenze'];
 function enabledMods(){return Object.keys(MOD_NAMES).filter(m=>!MOD_HIDE.includes(m)&&T.mods[m]&&mapAllows(m))}

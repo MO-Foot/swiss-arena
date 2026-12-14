@@ -1,8 +1,8 @@
 {
   "sorgenti/app.js": {
-    "mtime": 1797240170.9592597,
-    "seen": 1797240173.9123003,
-    "ast_hash": "4e8b4f9e58f56c719158c3acb0362379",
+    "mtime": 1797240472.5170715,
+    "seen": 1797240474.3597674,
+    "ast_hash": "c8bb4a2df7953858dd5b58168c61848f",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
@@ -24,14 +24,14 @@
     "semantic_hash": ""
   },
   "sorgenti/markup.html": {
-    "mtime": 1797240171.0919888,
-    "seen": 1797240173.9123025,
+    "mtime": 1797240472.6147597,
+    "seen": 1797240474.3597703,
     "ast_hash": "2c4eb645e183bcfa9f791bb3cc625ae0",
     "semantic_hash": ""
   },
   "sorgenti/app.css": {
-    "mtime": 1797240170.9386806,
-    "seen": 1797240173.9122984,
+    "mtime": 1797240472.4947598,
+    "seen": 1797240474.3597655,
     "ast_hash": "4c07368a0f832bf93b986eec489a83f8",
     "semantic_hash": ""
   },

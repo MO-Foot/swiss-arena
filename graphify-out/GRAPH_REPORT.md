@@ -1,17 +1,17 @@
 # Graph Report - swiss-arena  (2026-12-14)
 
 ## Corpus Check
-- 13 files · ~16,832 words
+- 13 files · ~16,833 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: .csv 6, (none) 1, .geojson 1)
 
 ## Summary
-- 352 nodes · 899 edges · 18 communities (15 shown, 3 thin omitted)
+- 352 nodes · 900 edges · 17 communities (14 shown, 3 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 17 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5a2d8ec5`
+- Built from commit: `7940bcda`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,6 @@
 - gsCoord
 - fiLegend
 - costruisci_dighe.py
-- matchLSH
 - pmDens
 - pmMini
 - tiInit
@@ -62,7 +61,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (18 total, 3 thin omitted)
+## Communities (17 total, 3 thin omitted)
 
 ### Community 0 - "app.js"
 Cohesion: 0.03
@@ -90,7 +89,7 @@ Nodes (42): applyLayers(), askLen(), baseLbl(), baseThumbs(), chipCounts(), chip
 
 ### Community 7 - "liveTick"
 Cohesion: 0.06
-Nodes (51): analyze(), applyCfg(), applyH(), applyRec(), bootCv(), camRot(), capture(), consistent() (+43 more)
+Nodes (55): analyze(), applyCfg(), applyH(), applyRec(), bootCv(), buildLSH(), camRot(), capture() (+47 more)
 
 ### Community 8 - "satSchedule"
 Cohesion: 0.25
@@ -103,10 +102,6 @@ Nodes (4): dataToTile(), gsCoord(), lv95ToWgs(), toLV95()
 ### Community 11 - "costruisci_dighe.py"
 Cohesion: 0.13
 Nodes (4): rd(), iou(), warp(), rings_of()
-
-### Community 12 - "matchLSH"
-Cohesion: 0.50
-Nodes (4): buildLSH(), keyOf(), matchLSH(), pop32()
 
 ### Community 13 - "pmDens"
 Cohesion: 0.67
@@ -143,4 +138,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `compLaunch` be split into smaller, more focused modules?**
   _Cohesion score 0.08362369337979095 - nodes in this community are weakly interconnected._
 - **Should `liveTick` be split into smaller, more focused modules?**
-  _Cohesion score 0.0611764705882353 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05656565656565657 - nodes in this community are weakly interconnected._
