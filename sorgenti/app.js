@@ -1735,7 +1735,25 @@ $('tCopy').addEventListener('click',async()=>{
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}
   $('tCopyMsg').textContent=ok?'Link copiato. Aprilo sui tablet degli allievi: troveranno solo quello che hai scelto.':'Copia il link qui sopra (tienilo premuto) e aprilo sui tablet degli allievi.';
 });
-loadCfg();
+/* configurazione condivisa online (stesso database della classifica): il docente pubblica, i tablet degli allievi la leggono da soli */
+const CFG_REMOTE='config_docente';
+async function cfgReq(opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const r=await fetch(LB_URL.replace(/\/$/,'')+'/'+CFG_REMOTE+'.json',Object.assign({signal:c.signal},opt));if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function cfgPull(){
+  if(!LB_URL||S.teacher||/docente/.test(location.hash||''))return;
+  try{const o=await cfgReq();if(!o||!o.cfg)return;const cfg=JSON.parse(o.cfg);T=mergeCfg(cfg);saveCfg();
+    if(!lsGet('swissarena.pin')){lsSet('swissarena.locked','1');S.lockedLink=true}
+    applyCfg()}catch(e){}
+}
+$('tPub').addEventListener('click',async()=>{
+  const m=$('tPubMsg');if(!LB_URL){m.textContent='Il database online non è ancora collegato: per ora usa il link qui sotto.';return}
+  m.textContent='Pubblico…';
+  try{const cur=await cfgReq(),my=lsGet('swissarena.pin')||'';
+    if(cur&&cur.pin&&cur.pin!==my){m.textContent='Non pubblicato: la configurazione online è protetta da un altro PIN docente.';return}
+    await cfgReq({method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({cfg:JSON.stringify(T),pin:my,t:Date.now()})});
+    m.textContent='Pubblicato. I tablet degli allievi lo applicano alla prossima apertura dell\'app.'}
+  catch(e){m.textContent='Non riesco a pubblicare (connessione?). Riprova.'}
+});
+loadCfg();cfgPull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)cfgPull()});
 
 /* ---------- scelta della carta ---------- */
 function mapUI(){

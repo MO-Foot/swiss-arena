@@ -1,17 +1,17 @@
 # Graph Report - swiss-arena  (2026-12-14)
 
 ## Corpus Check
-- 13 files · ~16,833 words
+- 13 files · ~16,942 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: .csv 6, (none) 1, .geojson 1)
 
 ## Summary
-- 352 nodes · 900 edges · 17 communities (14 shown, 3 thin omitted)
+- 354 nodes · 908 edges · 20 communities (17 shown, 3 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 17 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7940bcda`
+- Built from commit: `79aaa379`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,19 +20,22 @@
 - cantName
 - draw
 - satSchedule
-- showQ
+- showResult
 - compLaunch
 - compInfo
 - liveTick
-- satSchedule
-- gsCoord
-- fiLegend
+- tileToData
+- lsSet
+- checkText
 - costruisci_dighe.py
+- bootCv
 - pmDens
 - pmMini
-- tiInit
 - modTap
-- layoutView
+- popInfo
+- tryPin
+- applyCfg
+- regLegend
 
 ## God Nodes (most connected - your core abstractions)
 1. `draw()` - 56 edges
@@ -48,76 +51,88 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `satSchedule()` --indirect_call--> `satRender()`  [INFERRED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 3 → community 8_
-- `fiTap()` --indirect_call--> `damAct()`  [INFERRED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 1 → community 16_
-- `findCom()` --calls--> `inRing()`  [EXTRACTED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 16 → community 15_
-- `showInfo()` --calls--> `toLV95()`  [EXTRACTED]
-  sorgenti/app.js → sorgenti/app.js  _Bridges community 9 → community 16_
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 3 → community 7_
+- `fiOpts()` --indirect_call--> `damAct()`  [INFERRED]
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 15 → community 1_
+- `popInfo()` --calls--> `findDist()`  [EXTRACTED]
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 15 → community 16_
+- `gameTap()` --calls--> `findCant()`  [EXTRACTED]
+  sorgenti/app.js → sorgenti/app.js  _Bridges community 15 → community 4_
 - `draw()` --calls--> `applyH()`  [EXTRACTED]
   sorgenti/app.js → sorgenti/app.js  _Bridges community 7 → community 2_
 
 ## Import Cycles
 - None detected.
 
-## Communities (17 total, 3 thin omitted)
+## Communities (20 total, 3 thin omitted)
 
 ### Community 0 - "app.js"
 Cohesion: 0.03
 Nodes (52): ACT_LIST, BASES, BR, CANT_AL, CAT_NAMES, CATS, CFG, COMP (+44 more)
 
 ### Community 1 - "cantName"
-Cohesion: 0.23
-Nodes (16): damAct(), damArt(), damTi(), fiLakesCH(), fiOpts(), fiQuestions(), fiShowQ(), fiWaterList() (+8 more)
+Cohesion: 0.12
+Nodes (29): cantName(), damArt(), damInfo(), fiAct(), fiDist(), fiEx(), fiIntro(), fiLakesCH() (+21 more)
 
 ### Community 2 - "draw"
 Cohesion: 0.11
-Nodes (40): clipSeg(), compact(), compFill(), draw(), drawDams(), drawLakes(), drawMeas(), drawModule() (+32 more)
+Nodes (39): clipSeg(), compact(), compFill(), draw(), drawDams(), drawLakes(), drawMeas(), drawModule() (+31 more)
 
 ### Community 3 - "satSchedule"
-Cohesion: 0.32
-Nodes (8): gsGo(), satBox(), satClamp(), satFit(), satPan(), satSchedule(), satZoomAbs(), zoomCenter()
+Cohesion: 0.18
+Nodes (13): applyDev(), detectDev(), gsGo(), layoutView(), satBox(), satClamp(), satNote(), satPan() (+5 more)
 
-### Community 4 - "showQ"
-Cohesion: 0.22
-Nodes (14): aliasesOf(), answerUI(), capOf(), checkText(), core(), finishQ(), gResume(), norm() (+6 more)
+### Community 4 - "showResult"
+Cohesion: 0.16
+Nodes (21): answerUI(), esc(), fmtT(), gameAsk(), gameTap(), gameTimer(), gEl(), gPause() (+13 more)
 
 ### Community 5 - "compLaunch"
-Cohesion: 0.08
-Nodes (42): applyLayers(), askLen(), baseLbl(), baseThumbs(), chipCounts(), chipHTML(), compAllowed(), compHome() (+34 more)
+Cohesion: 0.12
+Nodes (28): applyLayers(), askLen(), baseLbl(), baseThumbs(), chipCounts(), compAllowed(), compHome(), compLaunch() (+20 more)
 
 ### Community 7 - "liveTick"
-Cohesion: 0.06
-Nodes (55): analyze(), applyCfg(), applyH(), applyRec(), bootCv(), buildLSH(), camRot(), capture() (+47 more)
+Cohesion: 0.10
+Nodes (34): analyze(), applyH(), applyRec(), buildLSH(), consistent(), easeH(), enterLocked(), enterSat() (+26 more)
 
-### Community 8 - "satSchedule"
-Cohesion: 0.25
-Nodes (8): lv95ToData(), satFrame(), satNote(), satPatch(), satRender(), satTile(), tileToData(), wgsToLv95()
-
-### Community 9 - "gsCoord"
+### Community 8 - "tileToData"
 Cohesion: 0.67
-Nodes (4): dataToTile(), gsCoord(), lv95ToWgs(), toLV95()
+Nodes (3): lv95ToData(), tileToData(), wgsToLv95()
+
+### Community 9 - "lsSet"
+Cohesion: 0.21
+Nodes (13): camRot(), capture(), cfgPull(), cfgReq(), defCfg(), loadCfg(), lsGet(), lsSet() (+5 more)
+
+### Community 10 - "checkText"
+Cohesion: 0.53
+Nodes (6): aliasesOf(), checkText(), core(), gsIndex(), lakeLabelPos(), norm()
 
 ### Community 11 - "costruisci_dighe.py"
 Cohesion: 0.13
 Nodes (4): rd(), iou(), warp(), rings_of()
 
+### Community 12 - "bootCv"
+Cohesion: 0.33
+Nodes (6): bootCv(), initialMapId(), loadScript(), mapOK(), mapUI(), setProg()
+
 ### Community 13 - "pmDens"
 Cohesion: 0.67
 Nodes (3): pmDens(), pmFeat(), polyArea()
 
-### Community 15 - "tiInit"
-Cohesion: 0.18
-Nodes (17): bboxOf(), cityList(), findCom(), findTi(), findTz(), lkInit(), parsePath(), railInit() (+9 more)
+### Community 15 - "modTap"
+Cohesion: 0.10
+Nodes (32): bboxOf(), cantKm2(), capOf(), cityList(), compTap(), damAct(), damTi(), findCant() (+24 more)
 
-### Community 16 - "modTap"
-Cohesion: 0.08
-Nodes (44): bandLabel(), cantKm2(), cantName(), cDen(), cKm2(), compTap(), damInfo(), fiAct() (+36 more)
+### Community 16 - "popInfo"
+Cohesion: 0.16
+Nodes (19): bandLabel(), cDen(), cKm2(), dataToTile(), fmtD(), fmtK(), fmtN(), gsCoord() (+11 more)
 
-### Community 17 - "layoutView"
+### Community 17 - "tryPin"
+Cohesion: 0.33
+Nodes (6): chipHTML(), openTeacher(), pinHash(), pmSyncTeacher(), renderTeacherPanel(), tryPin()
+
+### Community 18 - "applyCfg"
 Cohesion: 0.50
-Nodes (4): applyDev(), detectDev(), layoutView(), zoomAt()
+Nodes (5): applyCfg(), enabledMods(), mapAllows(), pmClose(), pmSetVis()
 
 ## Knowledge Gaps
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -125,17 +140,17 @@ Nodes (4): applyDev(), detectDev(), layoutView(), zoomAt()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `draw()` connect `draw` to `app.js`, `satSchedule`, `showQ`, `compLaunch`, `liveTick`, `satSchedule`, `tiInit`, `modTap`, `layoutView`?**
+- **Why does `draw()` connect `draw` to `app.js`, `cantName`, `satSchedule`, `showResult`, `compLaunch`, `liveTick`, `modTap`, `popInfo`, `applyCfg`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.031746031746031744 - nodes in this community are weakly interconnected._
-- **Why does `setMap()` connect `liveTick` to `app.js`, `draw`, `compLaunch`?**
+- **Why does `setMap()` connect `liveTick` to `app.js`, `draw`, `compLaunch`, `lsSet`, `bootCv`, `applyCfg`?**
+  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+- **Should `cantName` be split into smaller, more focused modules?**
+  _Cohesion score 0.12315270935960591 - nodes in this community are weakly interconnected._
+- **Why does `applyH()` connect `liveTick` to `app.js`, `draw`?**
   _High betweenness centrality (0.001) - this node is a cross-community bridge._
 - **Should `draw` be split into smaller, more focused modules?**
-  _Cohesion score 0.10897435897435898 - nodes in this community are weakly interconnected._
-- **Why does `applyH()` connect `liveTick` to `app.js`, `satSchedule`, `draw`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+  _Cohesion score 0.11470985155195682 - nodes in this community are weakly interconnected._
 - **Should `compLaunch` be split into smaller, more focused modules?**
-  _Cohesion score 0.08362369337979095 - nodes in this community are weakly interconnected._
-- **Should `liveTick` be split into smaller, more focused modules?**
-  _Cohesion score 0.05656565656565657 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1164021164021164 - nodes in this community are weakly interconnected._
